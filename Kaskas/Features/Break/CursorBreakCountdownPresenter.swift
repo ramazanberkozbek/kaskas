@@ -36,11 +36,12 @@ final class CursorBreakCountdownPresenter {
              endsAt: .now.addingTimeInterval(6))
     }
 
-    private func show(content: AnyView, size: CGSize, endsAt: Date?) {
+    private func show(content rawContent: AnyView, size: CGSize, endsAt: Date?) {
         guard endsAt.map({ $0 > .now }) ?? true, !NSScreen.screens.isEmpty else {
             dismiss()
             return
         }
+        let content = AnyView(rawContent.environment(\.locale, AppLanguage.currentLocale))
         autoDismissTask?.cancel()
         autoDismissTask = nil
         panelSize = size

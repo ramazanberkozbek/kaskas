@@ -34,6 +34,7 @@ final class BreakWarningPresenter {
             endsAt: endsAt,
             leadTime: leadTime,
             pausedRemaining: pausedRemaining,
+            locale: AppLanguage.currentLocale,
             onStart: onStart,
             onPostpone: onPostpone,
             onSkip: onSkip
