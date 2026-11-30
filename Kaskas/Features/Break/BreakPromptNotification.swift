@@ -14,10 +14,12 @@ struct BreakPromptConfiguration {
 
     static func idle(duration: TimeInterval) -> Self {
         let minutes = Int64(max(1, Int(duration / 60)))
+        let locale = AppLanguage.currentLocale
+        let format = AppLanguage.localizedString("idle.question", locale: locale)
         return Self(
             iconName: "cup.and.saucer.fill",
             title: "idle.title",
-            message: Text(String(format: String(localized: "idle.question"), minutes)),
+            message: Text(verbatim: String(format: format, locale: locale, minutes)),
             primaryButtonTitle: "idle.accept",
             secondaryButtonTitle: "idle.decline",
             displayDuration: 13,
@@ -86,7 +88,7 @@ final class BreakPromptPresenter {
                 onPrimaryAction()
             },
             onSecondaryAction: handleSecondary
-        ))
+        ).environment(\.locale, AppLanguage.currentLocale))
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true

@@ -35,6 +35,21 @@ struct BreakWarningPresentationTests {
         #expect(host.rootView.endsAt == restartedEnd)
     }
 
+    @Test func warningBannerUsesTheSelectedAppLanguage() throws {
+        let previousLocale = AppLanguage.currentLocale
+        AppLanguage.currentLocale = AppLanguage.english.locale
+        let presenter = BreakWarningPresenter()
+        defer {
+            presenter.dismiss()
+            AppLanguage.currentLocale = previousLocale
+        }
+        presenter.show(endsAt: Date().addingTimeInterval(20), leadTime: 20, position: .center,
+                       onStart: {}, onPostpone: { _ in }, onSkip: {})
+        let panel = try #require(presenter.panel)
+        let host = try #require(panel.contentView as? NSHostingView<BreakWarningView>)
+        #expect(host.rootView.locale.identifier == "en")
+    }
+
     @Test func cursorBadgesShareAWindowAndLeftAnchor() throws {
         let presenter = CursorBreakCountdownPresenter()
         defer { presenter.dismiss() }

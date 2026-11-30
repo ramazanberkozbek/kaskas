@@ -8,6 +8,7 @@ struct BreakWarningView: View {
     let endsAt: Date
     let leadTime: TimeInterval
     var pausedRemaining: TimeInterval? = nil
+    var locale: Locale = AppLanguage.currentLocale
     let onStart: () -> Void
     let onPostpone: (TimeInterval) -> Void
     let onSkip: () -> Void
@@ -47,6 +48,7 @@ struct BreakWarningView: View {
                 pausedRemaining: pausedRemaining
             )
         }
+        .environment(\.locale, locale)
     }
 
     private var countdownHeader: some View {
