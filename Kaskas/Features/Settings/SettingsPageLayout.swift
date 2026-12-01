@@ -27,6 +27,7 @@ private struct SettingsCardModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .labeledContentStyle(SettingsLabeledContentStyle())
             .background(
                 Theme.Surface.card(for: colorScheme),
                 in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -36,6 +37,17 @@ private struct SettingsCardModifier: ViewModifier {
                     .strokeBorder(Theme.Surface.cardBorder(for: colorScheme), lineWidth: 1)
                     .allowsHitTesting(false)
             )
+    }
+}
+
+private struct SettingsLabeledContentStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 16) {
+            configuration.label
+            Spacer(minLength: 12)
+            configuration.content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
