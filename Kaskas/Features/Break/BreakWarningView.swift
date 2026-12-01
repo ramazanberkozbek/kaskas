@@ -1,53 +1,88 @@
 import SwiftUI
 
 struct BreakWarningView: View {
-    static let panelSize = CGSize(width: 460, height: 126)
-
     private let accent = Color(red: 1, green: 0.62, blue: 0.39)
+    private let startAccent = Color(red: 0.25, green: 0.80, blue: 0.56)
 
     let endsAt: Date
     let leadTime: TimeInterval
     var pausedRemaining: TimeInterval? = nil
     var locale: Locale = AppLanguage.currentLocale
+    var metrics: BreakWarningNotchMetrics = BreakWarningNotchMetrics(
+        hasHardwareNotch: true,
+        closedWidth: 185,
+        closedHeight: 34
+    )
+    @ObservedObject var notchState: BreakWarningNotchState
     let onStart: () -> Void
     let onPostpone: (TimeInterval) -> Void
     let onSkip: () -> Void
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            countdownHeader
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-            HStack(spacing: 7) {
-                WarningActionButton(
-                    title: "warning.startNow",
-                    prominent: true,
-                    action: onStart
-                )
-                WarningActionButton(title: "warning.oneMinute") {
-                    onPostpone(60)
-                }
-                WarningActionButton(title: "warning.fiveMinutes") {
-                    onPostpone(5 * 60)
-                }
-                WarningActionButton(title: "warning.fifteenMinutes") {
-                    onPostpone(15 * 60)
-                }
-                Spacer(minLength: 0)
+    private var isExpanded: Bool {
+        notchState.isExpanded
+    }
+
+    private var topCornerRadius: CGFloat {
+        isExpanded ? BreakWarningNotchMetrics.openedTopCornerRadius : BreakWarningNotchMetrics.closedTopCornerRadius
+    }
+
+    private var bottomCornerRadius: CGFloat {
+        isExpanded ? BreakWarningNotchMetrics.openedBottomCornerRadius : BreakWarningNotchMetrics.closedBottomCornerRadius
+    }
+
+    private var currentShape: NotchShape {
+        NotchShape(
+            topCornerRadius: topCornerRadius,
+            bottomCornerRadius: bottomCornerRadius
+        )
+    }
+
+    private var notchAnimation: Animation {
+        if isExpanded {
+            return reduceMotion
+                ? .easeOut(duration: 0.18)
+                : .spring(response: 0.42, dampingFraction: 0.80, blendDuration: 0)
+        } else {
+            return reduceMotion
+                ? .easeIn(duration: 0.15)
+                : .spring(response: 0.34, dampingFraction: 0.96, blendDuration: 0)
+        }
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 0) {
+                countdownHeader
+                    .padding(.top, metrics.topContentInset)
+
+                expandedBody
             }
-        }
-        .frame(width: Self.panelSize.width - 32, alignment: .leading)
-        .padding(16)
-        .frame(width: Self.panelSize.width, height: Self.panelSize.height)
-        .modifier(NotificationGlassBackground(cornerRadius: 20))
-        .overlay {
-            CountdownBorder(
-                endsAt: endsAt,
-                duration: leadTime,
-                cornerRadius: 20,
-                color: accent,
-                pausedRemaining: pausedRemaining
+            .padding(.horizontal, topCornerRadius + BreakWarningNotchMetrics.horizontalContentPadding)
+            .frame(
+                width: isExpanded ? metrics.openedShapeWidth : metrics.collapsedShapeWidth,
+                height: isExpanded ? metrics.openedShapeHeight : metrics.collapsedShapeHeight,
+                alignment: .top
             )
+            .background(.black)
+            .clipShape(currentShape)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(.black)
+                    .frame(height: 1)
+                    .padding(.horizontal, topCornerRadius)
+            }
+            .overlay {
+                currentShape
+                    .stroke(Color.white.opacity(isExpanded ? 0.09 : 0), lineWidth: 0.75)
+            }
+            .shadow(color: .black.opacity(isExpanded ? 0.55 : 0), radius: 14, y: 6)
+            .opacity(metrics.hasHardwareNotch ? 1 : (isExpanded ? 1 : 0))
+            .animation(notchAnimation, value: notchState.phase)
         }
+        .frame(width: metrics.panelSize.width, height: metrics.panelSize.height, alignment: .top)
+        .preferredColorScheme(.dark)
         .environment(\.locale, locale)
     }
 
@@ -55,35 +90,109 @@ struct BreakWarningView: View {
         TimelineView(.animation(minimumInterval: 1, paused: pausedRemaining != nil)) { context in
             let remaining = pausedRemaining ?? max(0, endsAt.timeIntervalSince(context.date))
             let seconds = Int(remaining.rounded(.up))
+            let timeText = String(format: "%02d:%02d", seconds / 60, seconds % 60)
 
-            HStack(spacing: 12) {
-                Image(systemName: pausedRemaining == nil ? "clock.arrow.circlepath" : "pause.fill")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(accent)
-                    .frame(width: 48, height: 48)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.white.opacity(0.18), lineWidth: 1.5)
+            Group {
+                if metrics.hasHardwareNotch {
+                    HStack(spacing: 0) {
+                        HStack(spacing: 8) {
+                            statusBadge
+                            countdownLabel(timeText)
+                        }
+                        .frame(width: metrics.wingWidth, alignment: .leading)
+                        .opacity(isExpanded ? 1 : 0)
+                        .scaleEffect(isExpanded || reduceMotion ? 1 : 0.86, anchor: .trailing)
+
+                        Color.clear
+                            .frame(width: metrics.closedWidth)
+
+                        HStack(spacing: 6) {
+                            closeShortcutHint
+                            WarningCloseButton(action: onSkip)
+                        }
+                        .frame(width: metrics.wingWidth, alignment: .trailing)
+                        .opacity(isExpanded ? 1 : 0)
+                        .scaleEffect(isExpanded || reduceMotion ? 1 : 0.86, anchor: .leading)
                     }
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
-                        .font(NotificationTypography.title())
-                        .monospacedDigit()
-                        .foregroundStyle(.white)
-
-                    Text(pausedRemaining == nil ? "warning.subtitle" : "warning.typingPaused")
-                        .font(NotificationTypography.message())
-                        .foregroundStyle(.white.opacity(0.65))
+                } else {
+                    HStack(spacing: 8) {
+                        statusBadge
+                        countdownLabel(timeText)
+                        Spacer(minLength: 8)
+                        HStack(spacing: 6) {
+                            closeShortcutHint
+                            WarningCloseButton(action: onSkip)
+                        }
+                    }
+                    .opacity(isExpanded ? 1 : 0)
                 }
+            }
+            .frame(height: metrics.topRowHeight)
+            .allowsHitTesting(isExpanded)
+        }
+    }
 
-                Spacer(minLength: 0)
+    private var closeShortcutHint: some View {
+        Text("⌥Esc")
+            .font(.system(size: 10.5, weight: .medium))
+            .foregroundStyle(.white.opacity(0.32))
+            .accessibilityHidden(true)
+    }
 
-                WarningCloseButton(action: onSkip)
+    private var statusBadge: some View {
+        Image(systemName: pausedRemaining == nil ? "timer" : "pause.fill")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.85))
+            .frame(width: 24, height: 24)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
+            .overlay {
+                RoundedRectangle(cornerRadius: 7)
+                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
+            }
+            .accessibilityHidden(true)
+    }
+
+    private func countdownLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 15, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+    }
+
+    private var expandedBody: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(pausedRemaining == nil ? "warning.subtitle" : "warning.typingPaused")
+                .font(.system(size: 13, weight: .regular))
+                .foregroundStyle(.white.opacity(0.68))
+                .lineLimit(1)
+                .minimumScaleFactor(0.9)
+
+            HStack(spacing: 8) {
+                WarningActionButton(title: "warning.oneMinute", accent: accent) {
+                    onPostpone(60)
+                }
+                WarningActionButton(title: "warning.fiveMinutes", accent: accent) {
+                    onPostpone(5 * 60)
+                }
+                WarningActionButton(title: "warning.fifteenMinutes", accent: accent) {
+                    onPostpone(15 * 60)
+                }
+                Spacer(minLength: 8)
+                WarningActionButton(
+                    title: "warning.startNow",
+                    prominent: true,
+                    accent: startAccent,
+                    action: onStart
+                )
             }
         }
+        .padding(.top, 12)
+        .padding(.bottom, 18)
+        .frame(width: metrics.contentWidth, alignment: .leading)
+        .opacity(isExpanded ? 1 : 0)
+        .scaleEffect(isExpanded || reduceMotion ? 1 : 0.90, anchor: .top)
+        .blur(radius: isExpanded || reduceMotion ? 0 : 4)
+        .allowsHitTesting(isExpanded)
     }
 }
 
@@ -95,15 +204,15 @@ private struct WarningCloseButton: View {
         Button(action: action) {
             Image(systemName: "xmark")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white.opacity(isHovered ? 0.85 : 0.35))
+                .foregroundStyle(.white.opacity(isHovered ? 0.90 : 0.45))
                 .frame(width: 24, height: 24)
                 .background(
-                    Color.white.opacity(isHovered ? 0.12 : 0.04),
+                    Color.white.opacity(isHovered ? 0.14 : 0.06),
                     in: Circle()
                 )
                 .overlay {
                     Circle()
-                        .stroke(Color.white.opacity(isHovered ? 0.25 : 0.10), lineWidth: 0.5)
+                        .stroke(Color.white.opacity(isHovered ? 0.28 : 0.12), lineWidth: 0.5)
                 }
                 .contentShape(Circle())
         }
@@ -117,6 +226,7 @@ private struct WarningCloseButton: View {
 private struct WarningActionButton: View {
     let title: LocalizedStringKey
     var prominent: Bool = false
+    let accent: Color
     let action: () -> Void
 
     @State private var isHovered = false
@@ -124,14 +234,11 @@ private struct WarningActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(NotificationTypography.action())
+                .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(.white.opacity(prominent ? 1.0 : (isHovered ? 0.95 : 0.85)))
-                .padding(.horizontal, 14)
-                .frame(height: 34)
-                .background(
-                    backgroundColor,
-                    in: Capsule()
-                )
+                .padding(.horizontal, 13)
+                .frame(height: 32)
+                .background(backgroundColor, in: Capsule())
                 .overlay {
                     Capsule()
                         .stroke(borderColor, lineWidth: 1)
@@ -145,17 +252,17 @@ private struct WarningActionButton: View {
 
     private var backgroundColor: Color {
         if prominent {
-            return Color.white.opacity(isHovered ? 0.18 : 0.11)
+            return accent.opacity(isHovered ? 0.28 : 0.18)
         } else {
-            return Color.white.opacity(isHovered ? 0.08 : 0.03)
+            return Color.white.opacity(isHovered ? 0.12 : 0.06)
         }
     }
 
     private var borderColor: Color {
         if prominent {
-            return Color.white.opacity(isHovered ? 0.38 : 0.22)
+            return accent.opacity(isHovered ? 0.68 : 0.45)
         } else {
-            return Color.white.opacity(isHovered ? 0.28 : 0.16)
+            return Color.white.opacity(isHovered ? 0.26 : 0.14)
         }
     }
 }

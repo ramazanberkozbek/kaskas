@@ -119,4 +119,21 @@ struct BreakWarningPresentationTests {
             #expect(panel.frame == screen.frame && panel.contentView?.frame.size == screen.frame.size)
         }
     }
+
+    @Test func warningPanelAnchorsFlushToNotchTopCenter() throws {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let metrics = BreakWarningNotchMetrics(hasHardwareNotch: true, closedWidth: 196, closedHeight: 37)
+        let frame = BreakWarningNotchMetrics.panelFrame(on: screen, metrics: metrics)
+        #expect(metrics.wingWidth * 2 + metrics.closedWidth == metrics.contentWidth)
+        #expect(frame.maxY == screen.maxY && abs(frame.midX - screen.midX) <= 1)
+
+        guard let liveScreen = NSScreen.screens.first else { return }
+        let presenter = BreakWarningPresenter()
+        defer { presenter.dismiss() }
+        presenter.show(endsAt: Date().addingTimeInterval(20), leadTime: 20, onStart: {}, onPostpone: { _ in }, onSkip: {})
+        let panel = try #require(presenter.panel)
+        let panelScreen = NSScreen.screens.first(where: { $0.frame.intersects(panel.frame) }) ?? liveScreen
+        #expect(panel.level.rawValue == NSWindow.Level.mainMenu.rawValue + 3 && panel.collectionBehavior.contains(.fullScreenAuxiliary))
+        #expect(!panel.hasShadow && !panel.isOpaque && panel.frame.maxY == panelScreen.frame.maxY)
+    }
 }
