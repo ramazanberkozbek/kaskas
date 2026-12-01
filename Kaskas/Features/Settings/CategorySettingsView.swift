@@ -119,7 +119,6 @@ struct CategorySettingsView: View {
         }
         .environment(\.categoryApplicationRevision, registry.installationRevision)
         .scrollIndicators(.hidden)
-        .background(colorScheme == .dark ? Color(red: 0.075, green: 0.075, blue: 0.075) : Color(nsColor: .windowBackgroundColor))
         .task { await registry.refreshInstalledApplications() }
         .onChange(of: registry.installedRules, initial: true) { rebuildGrouping() }
         .onChange(of: searchText) { rebuildGrouping() }
@@ -216,14 +215,12 @@ struct CategorySettingsView: View {
         .padding(.vertical, 7)
         .frame(maxWidth: 320)
         .background(
-            colorScheme == .dark
-                ? Color(red: 0.12, green: 0.12, blue: 0.12)
-                : Color(nsColor: .controlBackgroundColor),
+            Theme.Surface.card(for: colorScheme),
             in: RoundedRectangle(cornerRadius: 8)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                .strokeBorder(Theme.Surface.cardBorder(for: colorScheme), lineWidth: 1)
         )
     }
 

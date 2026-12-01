@@ -107,7 +107,7 @@ struct FocusSettingsView: View {
                         .padding(.horizontal, SettingsPageLayout.cardInset)
                         .padding(.vertical, 10)
                     }
-                    .background(cardBackground, in: RoundedRectangle(cornerRadius: 16))
+                    .settingsCard(cornerRadius: 16)
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -232,7 +232,7 @@ struct FocusSettingsView: View {
                             .padding(SettingsPageLayout.cardInset)
                         }
                     }
-                    .background(cardBackground, in: RoundedRectangle(cornerRadius: 16))
+                    .settingsCard(cornerRadius: 16)
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -252,7 +252,7 @@ struct FocusSettingsView: View {
                             BreakTimerStyleSegmentedPicker(selection: binding(for: \.breakTimerStyle))
                         }
                     }
-                    .background(cardBackground, in: RoundedRectangle(cornerRadius: 16))
+                    .settingsCard(cornerRadius: 16)
                 }
 
                 ActiveHoursSettingsCard(controller: controller)
@@ -261,9 +261,6 @@ struct FocusSettingsView: View {
             .settingsPageContent()
         }
         .scrollIndicators(.hidden)
-        .background(colorScheme == .dark
-            ? Color(red: 0.075, green: 0.075, blue: 0.075)
-            : Color(nsColor: .windowBackgroundColor))
         .onChange(of: controller.targetSettingsSection, initial: true) { _, section in
             if section == "activeHours" {
                 DispatchQueue.main.async {
@@ -295,12 +292,6 @@ struct FocusSettingsView: View {
                     .foregroundStyle(.secondary)
             }
         }
-    }
-
-    private var cardBackground: Color {
-        colorScheme == .dark
-            ? Color(red: 0.115, green: 0.115, blue: 0.115)
-            : Color(nsColor: .controlBackgroundColor)
     }
 
     private var rowDivider: some View {

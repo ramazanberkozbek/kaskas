@@ -79,8 +79,7 @@ struct ActiveHoursSettingsCard: View {
             }
             .disabled(!schedule.isEnabled)
             .opacity(schedule.isEnabled ? 1 : 0.5)
-            .background(colorScheme == .dark ? Color(red: 0.115, green: 0.115, blue: 0.115)
-                        : Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
+            .settingsCard(cornerRadius: 16)
             .contentShape(RoundedRectangle(cornerRadius: 16))
             .onTapGesture {
                 NSApp.keyWindow?.makeFirstResponder(nil)

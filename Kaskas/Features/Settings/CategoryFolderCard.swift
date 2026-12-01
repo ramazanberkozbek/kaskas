@@ -62,16 +62,7 @@ struct CategoryFolderCard: View {
                 }
             }
         }
-        .background(
-            colorScheme == .dark
-                ? Color(red: 0.115, green: 0.115, blue: 0.115)
-                : Color(nsColor: .controlBackgroundColor),
-            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
-        )
+        .settingsCard(cornerRadius: 12)
     }
 
     // MARK: - Normal Header View

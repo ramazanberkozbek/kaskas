@@ -67,7 +67,7 @@ struct AlertsSettingsView: View {
                         }
                         .disabled(!controller.configuration.breakWarningEnabled)
                     }
-                    .background(cardBackground, in: RoundedRectangle(cornerRadius: 16))
+                    .settingsCard(cornerRadius: 16)
                 }
 
                 // Break Sounds Section
@@ -102,7 +102,7 @@ struct AlertsSettingsView: View {
                             )
                         )
                     }
-                    .background(cardBackground, in: RoundedRectangle(cornerRadius: 16))
+                    .settingsCard(cornerRadius: 16)
                 }
 
                 // Micro Reminders & Mascot Section
@@ -274,20 +274,13 @@ struct AlertsSettingsView: View {
                         }
                         .disabled(!controller.configuration.microRemindersEnabled)
                     }
-                    .background(cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(.white.opacity(colorScheme == .dark ? 0.12 : 0.08), lineWidth: 1)
-                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .settingsCard(cornerRadius: 16)
                 }
             }
             .settingsPageContent()
         }
         .scrollIndicators(.hidden)
-        .background(colorScheme == .dark
-            ? Color(red: 0.075, green: 0.075, blue: 0.075)
-            : Color(nsColor: .windowBackgroundColor))
         .overlay {
             if showingMascotPicker {
                 GeometryReader { geometry in
@@ -331,12 +324,6 @@ struct AlertsSettingsView: View {
                 RoundedRectangle(cornerRadius: 8)
                     .stroke(isSelected ? Color.blue.opacity(0.8) : Color.primary.opacity(0.12), lineWidth: 1)
             }
-    }
-
-    private var cardBackground: Color {
-        colorScheme == .dark
-            ? Color(red: 0.115, green: 0.115, blue: 0.115)
-            : Color(nsColor: .controlBackgroundColor)
     }
 
     private func settingRow<Control: View>(
