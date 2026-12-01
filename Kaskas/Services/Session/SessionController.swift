@@ -520,10 +520,19 @@ final class SessionController {
         )
     }
 
+    func previewProtectionPause() {
+        CursorBreakCountdownPresenter.shared.showMeetingPause()
+    }
+
+    func previewTypingPause() {
+        CursorBreakCountdownPresenter.shared.showTypingPause()
+    }
+
     func dismissPreviews() {
         microReminderPresenter.dismissPreview()
         breakWarningPresenter.dismissPreview()
         breakPresenter.dismissPreview()
+        CursorBreakCountdownPresenter.shared.dismiss()
     }
 
     // MARK: - Simulation & Time Machine

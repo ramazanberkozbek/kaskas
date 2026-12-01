@@ -3680,6 +3680,64 @@
         }
       }
     },
+    "developer.preview.protectionPause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Auto-Pause Badge (Meeting / Video)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動一時停止バッジをプレビュー（会議 / 動画）"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatma İşaretini Önizle (Toplantı / Video)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览自动暂停图标（会议 / 视频）"
+          }
+        }
+      }
+    },
+    "developer.preview.typingPause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Typing Pause Badge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力中一時停止バッジをプレビュー"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazarken Duraklatma İşaretini Önizle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览输入暂停图标"
+          }
+        }
+      }
+    },
     "developer.section.diagnostics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4135,6 +4193,7 @@
       }
     },
     "esc" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7732,6 +7791,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标题与倒计时居中显示。"
+          }
+        }
+      }
+    },
+    "settings.breakLayout.minimal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シンプル"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简约"
+          }
+        }
+      }
+    },
+    "settings.breakLayout.minimalDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the clock, timer, and controls without extra text."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストなしで時計、タイマー、操作のみを表示します。"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazı olmadan yalnızca saat, sayaç ve düğmeler gösterilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅显示时钟、倒计时和操作按钮，不显示文字。"
           }
         }
       }

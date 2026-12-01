@@ -125,6 +125,18 @@ struct DeveloperSettingsView: View {
                         Label("developer.preview.breakWarning", systemImage: "bell.badge.fill")
                     }
 
+                    Button {
+                        controller.previewProtectionPause()
+                    } label: {
+                        Label("developer.preview.protectionPause", systemImage: "pause.circle.fill")
+                    }
+
+                    Button {
+                        controller.previewTypingPause()
+                    } label: {
+                        Label("developer.preview.typingPause", systemImage: "keyboard")
+                    }
+
                     Button(role: .destructive) {
                         controller.dismissPreviews()
                     } label: {
