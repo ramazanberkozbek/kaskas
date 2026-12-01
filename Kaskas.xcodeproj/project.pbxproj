@@ -141,7 +141,10 @@
 			developmentRegion = tr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				tr,
+				ja,
+				"zh-Hans",
 				Base,
 			);
 			mainGroup = A10000000000000000000004;

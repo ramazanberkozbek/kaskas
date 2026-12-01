@@ -50,6 +50,10 @@ struct LanguageFlagIcon: View {
             Color.white
         case "tr":
             Color(red: 0.89, green: 0.09, blue: 0.18)
+        case "ja":
+            Color.white
+        case "zh-Hans":
+            Color(red: 0.87, green: 0.16, blue: 0.06)
         default:
             Color.gray.opacity(0.2)
         }
@@ -66,6 +70,12 @@ struct LanguageFlagIcon: View {
             unionJackOverlay()
         case "tr":
             crescentAndDot()
+        case "ja":
+            Circle()
+                .fill(Color.red)
+                .frame(width: 5.5, height: 5.5)
+        case "zh-Hans":
+            starCluster()
         default:
             EmptyView()
         }
@@ -97,5 +107,56 @@ struct LanguageFlagIcon: View {
                 .frame(width: 1.6, height: 1.6)
                 .offset(x: 3.4, y: -0.2)
         }
+    }
+
+    private func starCluster() -> some View {
+        let starColor = Color(red: 1.0, green: 0.87, blue: 0.0)
+        let bigCenter = CGPoint(x: -6.5, y: -3.4)
+        let smallCenters = [
+            CGPoint(x: -3.3, y: -5.2),
+            CGPoint(x: -1.9, y: -3.9),
+            CGPoint(x: -1.9, y: -2.0),
+            CGPoint(x: -3.3, y: -0.7)
+        ]
+
+        return ZStack {
+            FivePointStar()
+                .fill(starColor)
+                .frame(width: 4.4, height: 4.4)
+                .offset(x: bigCenter.x, y: bigCenter.y)
+
+            ForEach(Array(smallCenters.enumerated()), id: \.offset) { _, point in
+                FivePointStar()
+                    .fill(starColor)
+                    .frame(width: 1.6, height: 1.6)
+                    .rotationEffect(Angle(radians: atan2(bigCenter.y - point.y, bigCenter.x - point.x) + .pi / 2))
+                    .offset(x: point.x, y: point.y)
+            }
+        }
+    }
+}
+
+nonisolated private struct FivePointStar: Shape {
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outerRadius = min(rect.width, rect.height) / 2
+        let innerRadius = outerRadius * 0.40
+        var path = Path()
+
+        for index in 0..<10 {
+            let angle = (Double(index) * .pi / 5) - (.pi / 2)
+            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
+            let point = CGPoint(
+                x: center.x + CGFloat(cos(angle)) * radius,
+                y: center.y + CGFloat(sin(angle)) * radius
+            )
+            if index == 0 {
+                path.move(to: point)
+            } else {
+                path.addLine(to: point)
+            }
+        }
+        path.closeSubpath()
+        return path
     }
 }

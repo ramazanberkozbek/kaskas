@@ -17,6 +17,16 @@ struct LanguageSettingsTests {
         #expect(AppLanguage.turkish.displayName == "Türkçe")
         #expect(AppLanguage.turkish.localeIdentifier == "tr")
         #expect(AppLanguage.turkish.locale.identifier == "tr")
+
+        #expect(AppLanguage.japanese.rawValue == "ja")
+        #expect(AppLanguage.japanese.displayName == "日本語")
+        #expect(AppLanguage.japanese.localeIdentifier == "ja")
+        #expect(AppLanguage.japanese.locale.identifier == "ja")
+
+        #expect(AppLanguage.simplifiedChinese.rawValue == "zh-Hans")
+        #expect(AppLanguage.simplifiedChinese.displayName == "简体中文")
+        #expect(AppLanguage.simplifiedChinese.localeIdentifier == "zh-Hans")
+        #expect(AppLanguage.simplifiedChinese.locale.identifier == "zh-Hans")
     }
 
     @Test
@@ -41,6 +51,18 @@ struct LanguageSettingsTests {
 
         #expect(controller.configuration.appLanguage == .turkish)
         #expect(controller.locale.identifier == "tr")
+
+        config.appLanguage = .japanese
+        controller.updateConfiguration(config)
+
+        #expect(controller.configuration.appLanguage == .japanese)
+        #expect(controller.locale.identifier == "ja")
+
+        config.appLanguage = .simplifiedChinese
+        controller.updateConfiguration(config)
+
+        #expect(controller.configuration.appLanguage == .simplifiedChinese)
+        #expect(controller.locale.identifier == "zh-Hans")
 
         config.appLanguage = .system
         controller.updateConfiguration(config)
@@ -99,6 +121,8 @@ struct LanguageSettingsTests {
         // 2. Break layout names
         #expect(localizedString("settings.breakLayout.horizon", locale: trLocale) == "Ufuk")
         #expect(localizedString("settings.breakLayout.horizon", locale: enLocale) == "Horizon")
+        #expect(localizedString("settings.breakLayout.horizon", locale: Locale(identifier: "ja")) == "ホライズン")
+        #expect(localizedString("settings.breakLayout.horizon", locale: Locale(identifier: "zh-Hans")) == "地平线")
         #expect(localizedString("settings.breakLayout.gentleBar", locale: trLocale) == "Zarif Çubuk")
         #expect(localizedString("settings.breakLayout.gentleBar", locale: enLocale) == "Gentle Bar")
 

@@ -171,6 +171,8 @@ enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
     case system = "system"
     case english = "en"
     case turkish = "tr"
+    case japanese = "ja"
+    case simplifiedChinese = "zh-Hans"
 
     var id: Self { self }
 
@@ -178,12 +180,25 @@ enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .system:
             let preferred = Locale.preferredLanguages.first ?? Locale.current.language.languageCode?.identifier ?? "en"
-            return preferred.hasPrefix("tr") ? "tr" : "en"
-        case .english:
-            return "en"
-        case .turkish:
-            return "tr"
+            return Self.supportedIdentifier(for: preferred)
+        case .english, .turkish, .japanese, .simplifiedChinese:
+            return rawValue
         }
+    }
+
+    static func supportedIdentifier(for identifier: String) -> String {
+        let normalized = identifier.lowercased()
+        if normalized.hasPrefix("tr") { return "tr" }
+        if normalized.hasPrefix("ja") { return "ja" }
+        if normalized.hasPrefix("zh") { return "zh-Hans" }
+        return "en"
+    }
+
+    static func supportedIdentifier(for locale: Locale) -> String {
+        if let code = locale.language.languageCode?.identifier {
+            return supportedIdentifier(for: code)
+        }
+        return supportedIdentifier(for: locale.identifier)
     }
 
     var locale: Locale {
@@ -198,6 +213,10 @@ enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
             return "English"
         case .turkish:
             return "Türkçe"
+        case .japanese:
+            return "日本語"
+        case .simplifiedChinese:
+            return "简体中文"
         }
     }
 
@@ -218,8 +237,7 @@ enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 
     public static func localizedBundle(for locale: Locale) -> Bundle {
-        let code = locale.language.languageCode?.identifier ?? (locale.identifier.hasPrefix("tr") ? "tr" : "en")
-        let lang = code.hasPrefix("tr") ? "tr" : "en"
+        let lang = supportedIdentifier(for: locale)
         if let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
            let bundle = Bundle(path: path) {
             return bundle

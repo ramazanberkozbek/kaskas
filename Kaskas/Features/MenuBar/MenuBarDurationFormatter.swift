@@ -4,8 +4,15 @@ enum MenuBarDurationFormatter {
     static func string(for remaining: TimeInterval, locale: Locale = .current, showUnit: Bool = true) -> String {
         let minutes = max(1, Int(ceil(remaining / 60)))
         guard showUnit else { return "\(minutes)" }
-        let isTurkish = locale.language.languageCode?.identifier == "tr" || locale.identifier.hasPrefix("tr")
-        let unit = isTurkish ? "d" : "m"
+        let unit: String
+        switch AppLanguage.supportedIdentifier(for: locale) {
+        case "tr":
+            unit = "d"
+        case "ja", "zh-Hans":
+            unit = "分"
+        default:
+            unit = "m"
+        }
         return "\(minutes)\(unit)"
     }
 
@@ -48,22 +55,37 @@ enum MenuBarDurationFormatter {
         let startOfNext = cal.startOfDay(for: next)
         let dayDiff = cal.dateComponents([.day], from: startOfNow, to: startOfNext).day ?? 0
 
-        let isTurkish = locale.language.languageCode?.identifier == "tr" || locale.identifier.hasPrefix("tr")
+        let lang = AppLanguage.supportedIdentifier(for: locale)
 
         let dayLabel: String
         if dayDiff == 0 {
-            dayLabel = isTurkish ? "Bugün" : "today"
+            switch lang {
+            case "tr": dayLabel = "Bugün"
+            case "ja": dayLabel = "今日"
+            case "zh-Hans": dayLabel = "今天"
+            default: dayLabel = "today"
+            }
         } else if dayDiff == 1 {
-            dayLabel = isTurkish ? "Yarın" : "tomorrow"
+            switch lang {
+            case "tr": dayLabel = "Yarın"
+            case "ja": dayLabel = "明日"
+            case "zh-Hans": dayLabel = "明天"
+            default: dayLabel = "tomorrow"
+            }
         } else {
             dayLabel = next.formatted(.dateTime.weekday(.wide).locale(locale))
         }
 
         let timeLabel = next.formatted(.dateTime.hour().minute().locale(locale))
 
-        if isTurkish {
+        switch lang {
+        case "tr":
             return "Devam: \(dayLabel) \(timeLabel)"
-        } else {
+        case "ja":
+            return "\(dayLabel) \(timeLabel) に再開"
+        case "zh-Hans":
+            return "将于\(dayLabel) \(timeLabel)恢复"
+        default:
             return "Resumes \(dayLabel) at \(timeLabel)"
         }
     }

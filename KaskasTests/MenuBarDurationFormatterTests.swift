@@ -26,6 +26,8 @@ struct MenuBarDurationFormatterTests {
         #expect(!turkish.contains("sa"))
         #expect(!english.contains("min"))
         #expect(!english.contains("hr"))
+        #expect(MenuBarDurationFormatter.string(for: 25 * 60, locale: Locale(identifier: "ja_JP")) == "25分")
+        #expect(MenuBarDurationFormatter.string(for: 25 * 60, locale: Locale(identifier: "zh_Hans_CN")) == "25分")
     }
 
     @Test
@@ -117,5 +119,11 @@ struct MenuBarDurationFormatterTests {
         #expect(enFuture.contains("Resumes"))
         #expect(enFuture.contains("Friday"))
         #expect(!enFuture.contains("Fri "))
+
+        let jaToday = MenuBarDurationFormatter.activeHoursResumeString(for: today, relativeTo: now, calendar: calendar, locale: Locale(identifier: "ja_JP"))
+        #expect(jaToday.contains("今日") && jaToday.contains("に再開"))
+
+        let zhToday = MenuBarDurationFormatter.activeHoursResumeString(for: today, relativeTo: now, calendar: calendar, locale: Locale(identifier: "zh_Hans_CN"))
+        #expect(zhToday.contains("今天") && zhToday.contains("恢复"))
     }
 }
