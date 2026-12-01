@@ -40,19 +40,23 @@ private struct MenuBarStatusLabel: View {
         let displayMode = controller.configuration.menuBarDisplayMode
 
         HStack(spacing: 4) {
-            if displayMode != .timerOnly {
+            if displayMode.showsIcon {
                 Image("Mascot")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 16, height: 16)
             }
 
-            if displayMode != .iconOnly {
+            if displayMode.showsTimer {
                 if snapshot.outsideActiveHours && snapshot.phase == .focusing {
                     Image(systemName: "moon")
                         .accessibilityLabel(Text("menu.activeHours.outside"))
                 } else {
-                    Text(MenuBarDurationFormatter.string(for: remaining, locale: controller.locale))
+                    Text(MenuBarDurationFormatter.string(
+                        for: remaining,
+                        locale: controller.locale,
+                        showUnit: displayMode.showsTimerUnit
+                    ))
                         .monospacedDigit()
                 }
             }

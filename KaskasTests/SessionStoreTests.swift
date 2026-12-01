@@ -18,7 +18,7 @@ struct SessionStoreTests {
             microReminderMascot: .glasses, microReminderColor: .rainbow,
             customWallpaperPath: "/persistent/custom_wallpaper.png",
             pauseDuringMeetings: false, idleDetectionEnabled: false, idleThreshold: 600,
-            menuBarDisplayMode: .iconOnly, showInDock: true,
+            menuBarDisplayMode: .compactTimerOnly, showInDock: true,
             breakWarningEnabled: false, breakWarningLeadTime: 45,
             notificationPosition: .left, appLanguage: .turkish
         )
@@ -41,7 +41,7 @@ struct SessionStoreTests {
             breakLayout: .horizon, breakSound: .ping, breakEndSound: .hero,
             microReminderColor: .rainbow, customWallpaperPath: "/persistent/photo.png",
             pauseDuringMeetings: false, idleDetectionEnabled: false,
-            menuBarDisplayMode: .timerOnly, showInDock: true,
+            menuBarDisplayMode: .iconAndCompactTimer, showInDock: true,
             notificationPosition: .right, appLanguage: .turkish
         )
         let encoded = try JSONEncoder().encode(configuration)

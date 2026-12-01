@@ -29,6 +29,13 @@ struct MenuBarDurationFormatterTests {
     }
 
     @Test
+    func omitsUnitWhenShowUnitIsFalse() {
+        #expect(MenuBarDurationFormatter.string(for: 0, locale: Locale(identifier: "en_US"), showUnit: false) == "1")
+        #expect(MenuBarDurationFormatter.string(for: 25 * 60, locale: Locale(identifier: "en_US"), showUnit: false) == "25")
+        #expect(MenuBarDurationFormatter.string(for: 90 * 60, locale: Locale(identifier: "tr_TR"), showUnit: false) == "90")
+    }
+
+    @Test
     func formatsScreenTimeStringAcrossUnderAnHourAndMultipleHours() {
         let trLocale = Locale(identifier: "tr_TR")
         let enLocale = Locale(identifier: "en_US")

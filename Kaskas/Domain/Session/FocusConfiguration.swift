@@ -129,10 +129,34 @@ enum MicroReminderColor: String, Codable, CaseIterable, Identifiable, Sendable {
 
 enum MenuBarDisplayMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case iconAndTimer
+    case iconAndCompactTimer
     case iconOnly
     case timerOnly
+    case compactTimerOnly
 
     var id: Self { self }
+
+    var showsIcon: Bool {
+        switch self {
+        case .iconAndTimer, .iconAndCompactTimer, .iconOnly:
+            true
+        case .timerOnly, .compactTimerOnly:
+            false
+        }
+    }
+
+    var showsTimer: Bool {
+        self != .iconOnly
+    }
+
+    var showsTimerUnit: Bool {
+        switch self {
+        case .iconAndTimer, .timerOnly:
+            true
+        case .iconAndCompactTimer, .compactTimerOnly, .iconOnly:
+            false
+        }
+    }
 }
 
 enum NotificationPosition: String, Codable, CaseIterable, Identifiable, Sendable {

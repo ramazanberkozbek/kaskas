@@ -50,16 +50,17 @@ struct MenuBarAppearanceSettingsView: View {
                         .font(.system(size: 16))
                     Spacer(minLength: 0)
                     HStack(spacing: 5) {
-                        if mode != .timerOnly {
+                        if mode.showsIcon {
                             Image("Mascot")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 16, height: 16)
                         }
-                        if mode != .iconOnly {
+                        if mode.showsTimer {
                             Text(MenuBarDurationFormatter.string(
                                 for: controller.snapshot(at: now).remaining,
-                                locale: locale
+                                locale: locale,
+                                showUnit: mode.showsTimerUnit
                             ))
                             .monospacedDigit()
                         }
@@ -114,25 +115,31 @@ private struct PreviewButtonStyle: ButtonStyle {
 private extension MenuBarDisplayMode {
     var next: MenuBarDisplayMode {
         switch self {
-        case .iconAndTimer: .iconOnly
+        case .iconAndTimer: .iconAndCompactTimer
+        case .iconAndCompactTimer: .iconOnly
         case .iconOnly: .timerOnly
-        case .timerOnly: .iconAndTimer
+        case .timerOnly: .compactTimerOnly
+        case .compactTimerOnly: .iconAndTimer
         }
     }
 
     var titleKey: LocalizedStringKey {
         switch self {
         case .iconAndTimer: "settings.menuBar.iconAndTimer.title"
+        case .iconAndCompactTimer: "settings.menuBar.iconAndCompactTimer.title"
         case .iconOnly: "settings.menuBar.iconOnly.title"
         case .timerOnly: "settings.menuBar.timerOnly.title"
+        case .compactTimerOnly: "settings.menuBar.compactTimerOnly.title"
         }
     }
 
     var descriptionKey: LocalizedStringKey {
         switch self {
         case .iconAndTimer: "settings.menuBar.iconAndTimer.description"
+        case .iconAndCompactTimer: "settings.menuBar.iconAndCompactTimer.description"
         case .iconOnly: "settings.menuBar.iconOnly.description"
         case .timerOnly: "settings.menuBar.timerOnly.description"
+        case .compactTimerOnly: "settings.menuBar.compactTimerOnly.description"
         }
     }
 }

@@ -1,8 +1,9 @@
 import Foundation
 
 enum MenuBarDurationFormatter {
-    static func string(for remaining: TimeInterval, locale: Locale = .current) -> String {
+    static func string(for remaining: TimeInterval, locale: Locale = .current, showUnit: Bool = true) -> String {
         let minutes = max(1, Int(ceil(remaining / 60)))
+        guard showUnit else { return "\(minutes)" }
         let isTurkish = locale.language.languageCode?.identifier == "tr" || locale.identifier.hasPrefix("tr")
         let unit = isTurkish ? "d" : "m"
         return "\(minutes)\(unit)"
