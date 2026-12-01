@@ -417,15 +417,26 @@ struct FocusSettingsView: View {
 
 struct SettingsSegmentContainer<Content: View>: View {
     let accessibilityLabel: LocalizedStringKey
+    let width: CGFloat
     @ViewBuilder let content: () -> Content
     @Environment(\.colorScheme) private var colorScheme
+
+    init(
+        accessibilityLabel: LocalizedStringKey,
+        width: CGFloat = 216,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.accessibilityLabel = accessibilityLabel
+        self.width = width
+        self.content = content
+    }
 
     var body: some View {
         HStack(spacing: 0) {
             content()
         }
         .padding(2.5)
-        .frame(width: 216, height: 30)
+        .frame(width: width, height: 30)
         .background {
             RoundedRectangle(cornerRadius: 8)
                 .fill(colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06))
@@ -458,6 +469,7 @@ struct SettingsSegmentButton<Selection: Equatable, Icon: View>: View {
                 icon(isSelected)
                 Text(title)
                     .font(.system(size: 11.5, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
             }
             .foregroundStyle(isSelected ? Color.primary : Color.secondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -481,13 +493,17 @@ struct BreakLayoutSegmentedPicker: View {
     @Binding var selection: BreakLayout
 
     var body: some View {
-        SettingsSegmentContainer(accessibilityLabel: "settings.breakLayout.choice") {
+        SettingsSegmentContainer(accessibilityLabel: "settings.breakLayout.choice", width: 312) {
             SettingsSegmentButton(selection: $selection, value: .horizon, title: "settings.breakLayout.horizon") { _ in
                 Image(systemName: "sun.horizon")
                     .font(.system(size: 11.5, weight: .medium))
             }
             SettingsSegmentButton(selection: $selection, value: .gentleBar, title: "settings.breakLayout.gentleBar") { _ in
                 Image(systemName: "dock.rectangle")
+                    .font(.system(size: 11.5, weight: .medium))
+            }
+            SettingsSegmentButton(selection: $selection, value: .minimal, title: "settings.breakLayout.minimal") { _ in
+                Image(systemName: "rectangle.center.inset.filled")
                     .font(.system(size: 11.5, weight: .medium))
             }
         }
@@ -591,42 +607,28 @@ struct BreakMiniPreviewCard: View {
                 .padding(.horizontal, SettingsPageLayout.cardInset)
                 .padding(.top, 14)
 
-                if configuration.breakLayout == .gentleBar {
+                switch configuration.breakLayout {
+                case .gentleBar:
                     Spacer()
 
-                    VStack(spacing: 10) {
-                        HStack(alignment: .bottom, spacing: 16) {
-                            miniHeader(alignment: .leading, spacing: 3)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .multilineTextAlignment(.leading)
+                    HStack(alignment: .bottom, spacing: 16) {
+                        miniHeader(alignment: .leading, spacing: 3)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .multilineTextAlignment(.leading)
 
-                            VStack(alignment: .trailing, spacing: 6) {
-                                miniTimerDisplay(fontSize: 30, tamgaHeight: 68)
-                                miniActionButtons
-                            }
+                        VStack(alignment: .trailing, spacing: 6) {
+                            miniTimerDisplay(fontSize: 30, tamgaHeight: 68)
+                            miniActionButtons
                         }
-                        .padding(.horizontal, 20)
-
-                        escSkipHint
                     }
-                    .padding(.bottom, 14)
-                } else {
-                    Spacer(minLength: 10)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 18)
 
-                    VStack(spacing: 12) {
-                        miniHeader(alignment: .center, spacing: 4)
-                        miniTimerDisplay(fontSize: 32, tamgaHeight: 84)
-                    }
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+                case .horizon:
+                    miniHorizonContent(showsText: true)
 
-                    Spacer(minLength: 10)
-
-                    VStack(spacing: 8) {
-                        miniActionButtons
-                        escSkipHint
-                    }
-                    .padding(.bottom, 16)
+                case .minimal:
+                    miniHorizonContent(showsText: false)
                 }
             }
         }
@@ -667,6 +669,25 @@ struct BreakMiniPreviewCard: View {
         }
     }
 
+    @ViewBuilder
+    private func miniHorizonContent(showsText: Bool) -> some View {
+        Spacer(minLength: 10)
+
+        VStack(spacing: 12) {
+            if showsText {
+                miniHeader(alignment: .center, spacing: 4)
+            }
+            miniTimerDisplay(fontSize: 32, tamgaHeight: 84)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 24)
+
+        Spacer(minLength: 10)
+
+        miniActionButtons
+            .padding(.bottom, 18)
+    }
+
     private func miniHeader(alignment: HorizontalAlignment = .leading, spacing: CGFloat) -> some View {
         VStack(alignment: alignment, spacing: spacing) {
             Text("break.title")
@@ -687,6 +708,25 @@ struct BreakMiniPreviewCard: View {
         HStack(spacing: 5) {
             miniPill(title: "break.snooze", icon: "clock")
             miniPill(title: "break.skip", icon: "forward.fill")
+                .overlay(alignment: .bottom) {
+                    Text(verbatim: "esc")
+                        .font(.system(size: 6, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.36))
+                        .padding(.horizontal, 3.5)
+                        .padding(.vertical, 1)
+                        .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 2.5, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                                .strokeBorder(.white.opacity(0.12), lineWidth: 0.5)
+                        }
+                        .shadow(color: .black.opacity(0.15), radius: 1.5, y: 0.5)
+                        .fixedSize()
+                        .alignmentGuide(.bottom) { dimensions in
+                            dimensions[.top] - 3.5
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
             miniPill(title: "break.lockScreen", icon: "lock.fill")
         }
     }
@@ -711,21 +751,6 @@ struct BreakMiniPreviewCard: View {
             )
             .frame(height: tamgaHeight)
         }
-    }
-
-    private var escSkipHint: some View {
-        HStack(spacing: 3) {
-            Text("break.press")
-            Text("esc")
-                .font(.system(size: 6.5, weight: .bold, design: .monospaced))
-                .padding(.horizontal, 4)
-                .padding(.vertical, 1)
-                .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 3))
-            Text("break.toSkip")
-        }
-        .font(.system(size: 7.5, weight: .semibold, design: .rounded))
-        .foregroundStyle(.white.opacity(0.65))
-        .tracking(1)
     }
 
     private func miniClockHeader(now: Date) -> some View {

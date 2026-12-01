@@ -43,6 +43,7 @@ enum BreakBackground: String, Codable, CaseIterable, Identifiable, Sendable {
 enum BreakLayout: String, Codable, CaseIterable, Identifiable, Sendable {
     case horizon
     case gentleBar
+    case minimal
 
     var id: Self { self }
 }

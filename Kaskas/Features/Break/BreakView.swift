@@ -36,59 +36,68 @@ struct BreakView: View {
                     customWallpaperPath: configuration.customWallpaperPath
                 )
 
-                if configuration.breakLayout == .gentleBar {
+                switch configuration.breakLayout {
+                case .horizon:
+                    horizonLayout(now: context.date, showsText: true)
+                case .gentleBar:
                     gentleBarLayout(now: context.date)
-                } else {
-                    VStack(spacing: 0) {
-                        clockHeader(now: context.date)
-                            .padding(.top, 40)
-                            .breakReveal(delay: 0.45)
-
-                        Spacer()
-
-                        VStack(spacing: 34) {
-                            VStack(spacing: 12) {
-                                Text("break.title")
-                                    .font(.system(size: 56, weight: .bold, design: .rounded))
-                                    .foregroundStyle(.white)
-                                    .shadow(color: .black.opacity(0.35), radius: 10, y: 3)
-
-                                Text("break.message")
-                                    .font(.system(size: 20, weight: .medium, design: .rounded))
-                                    .foregroundStyle(.white.opacity(0.88))
-                                    .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
-                            }
-
-                            let totalSeconds = Self.remainingSeconds(until: endsAt, now: context.date)
-                            let formattedRemaining = Self.formattedRemaining(
-                                until: endsAt,
-                                now: context.date
-                            )
-
-                            timerDisplay(
-                                totalSeconds: totalSeconds,
-                                formattedRemaining: formattedRemaining,
-                                fontSize: 96,
-                                tamgaHeight: 150,
-                                shadowRadius: 12,
-                                shadowY: 4
-                            )
-                        }
-                        .multilineTextAlignment(.center)
-                        .breakReveal(delay: 0.55)
-
-                        Spacer()
-
-                        actionButtons(spacing: 16)
-                            .padding(.bottom, 64)
-                            .breakReveal(delay: 0.7)
-                    }
-                    .padding(.horizontal, Theme.Spacing.extraLarge)
+                case .minimal:
+                    horizonLayout(now: context.date, showsText: false)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea()
         }
+    }
+
+    private func horizonLayout(now: Date, showsText: Bool) -> some View {
+        VStack(spacing: 0) {
+            clockHeader(now: now)
+                .padding(.top, 40)
+                .breakReveal(delay: 0.45)
+
+            Spacer()
+
+            VStack(spacing: 34) {
+                if showsText {
+                    VStack(spacing: 12) {
+                        Text("break.title")
+                            .font(.system(size: 56, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.35), radius: 10, y: 3)
+
+                        Text("break.message")
+                            .font(.system(size: 20, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.88))
+                            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+                    }
+                }
+
+                let totalSeconds = Self.remainingSeconds(until: endsAt, now: now)
+                let formattedRemaining = Self.formattedRemaining(
+                    until: endsAt,
+                    now: now
+                )
+
+                timerDisplay(
+                    totalSeconds: totalSeconds,
+                    formattedRemaining: formattedRemaining,
+                    fontSize: 96,
+                    tamgaHeight: 150,
+                    shadowRadius: 12,
+                    shadowY: 4
+                )
+            }
+            .multilineTextAlignment(.center)
+            .breakReveal(delay: 0.55)
+
+            Spacer()
+
+            actionButtons(spacing: 16)
+                .padding(.bottom, 64)
+                .breakReveal(delay: 0.7)
+        }
+        .padding(.horizontal, Theme.Spacing.extraLarge)
     }
 
     private func gentleBarLayout(now: Date) -> some View {
@@ -131,22 +140,8 @@ struct BreakView: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
             .shadow(color: .black.opacity(0.45), radius: 9, y: 3)
-            .padding(.bottom, 46)
+            .padding(.bottom, 48)
             .breakReveal(delay: 0.55)
-
-            HStack(spacing: 6) {
-                Text("break.press")
-                Text("esc")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 4))
-                Text("break.toSkip")
-            }
-            .font(.system(size: 11, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white.opacity(0.8))
-            .padding(.bottom, 28)
-            .breakReveal(delay: 0.7)
         }
         .padding(.horizontal, 48)
     }
@@ -191,6 +186,25 @@ struct BreakView: View {
         HStack(spacing: spacing) {
             BreakActionButton(title: "break.snooze", icon: "clock", action: onSnooze)
             BreakActionButton(title: "break.skip", icon: "forward.fill", action: onSkip)
+                .overlay(alignment: .bottom) {
+                    Text(verbatim: "esc")
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.36))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 4.5, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 4.5, style: .continuous)
+                                .strokeBorder(.white.opacity(0.12), lineWidth: 0.75)
+                        }
+                        .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+                        .fixedSize()
+                        .alignmentGuide(.bottom) { dimensions in
+                            dimensions[.top] - 7
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
             BreakActionButton(title: "break.lockScreen", icon: "lock.fill", action: onLockScreen)
         }
     }

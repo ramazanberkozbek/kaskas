@@ -125,6 +125,10 @@ struct LanguageSettingsTests {
         #expect(localizedString("settings.breakLayout.horizon", locale: Locale(identifier: "zh-Hans")) == "地平线")
         #expect(localizedString("settings.breakLayout.gentleBar", locale: trLocale) == "Zarif Çubuk")
         #expect(localizedString("settings.breakLayout.gentleBar", locale: enLocale) == "Gentle Bar")
+        #expect(localizedString("settings.breakLayout.minimal", locale: trLocale) == "Sade")
+        #expect(localizedString("settings.breakLayout.minimal", locale: enLocale) == "Minimal")
+        #expect(localizedString("settings.breakLayout.minimal", locale: Locale(identifier: "ja")) == "シンプル")
+        #expect(localizedString("settings.breakLayout.minimal", locale: Locale(identifier: "zh-Hans")) == "简约")
 
         // 3. Durations
         let trMinutes = SessionDuration.minutesLabel(47 * 60, locale: trLocale)
