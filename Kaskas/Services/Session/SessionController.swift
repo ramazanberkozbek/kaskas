@@ -64,7 +64,7 @@ final class SessionController {
     @ObservationIgnored private let breakPresenter: BreakPresenter
     @ObservationIgnored private let settingsPresenter: SettingsPresenter
     @ObservationIgnored private let typingMonitor: any TypingActivityMonitoring
-    @ObservationIgnored private let meetingPauseIndicator = CursorBreakCountdownPresenter()
+    @ObservationIgnored private let meetingPauseIndicator = CursorBreakCountdownPresenter.shared
     @ObservationIgnored private var lastProtectionIndicatorAt: Date?
     @ObservationIgnored private let cursorIdleMonitor = CursorIdleMonitor()
     @ObservationIgnored private let meetingMonitor: any MeetingActivityMonitoring

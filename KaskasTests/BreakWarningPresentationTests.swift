@@ -73,6 +73,7 @@ struct BreakWarningPresentationTests {
             #expect(origin.x + size.width == pointer.x - 10)
             #expect(origin.y + size.height / 2 == pointer.y - 6)
             let edgeOrigin = CursorBreakCountdownPresenter.origin(beside: .zero, size: size, screenFrame: screen)
+            #expect(edgeOrigin.x >= 18)
             #expect(screen.contains(NSRect(origin: edgeOrigin, size: size)))
         }
     }

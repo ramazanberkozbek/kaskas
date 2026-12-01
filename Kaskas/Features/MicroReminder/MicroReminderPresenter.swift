@@ -9,7 +9,7 @@ final class MicroReminderPresenter {
     private(set) var showsEscapeHint = false
 
     private var fullscreenPanel: NonactivatingPanel?
-    private let cursorPresenter = CursorBreakCountdownPresenter()
+    private let cursorPresenter = CursorBreakCountdownPresenter.shared
     var panel: NSPanel? { fullscreenPanel ?? cursorPresenter.panel }
     private var dismissalTask: Task<Void, Never>?
     private var isShowingPreview = false

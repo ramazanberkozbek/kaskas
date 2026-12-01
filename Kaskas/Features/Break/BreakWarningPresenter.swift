@@ -15,7 +15,7 @@ final class BreakWarningPresenter {
     private var closingPanels: [NSPanel] = []
     private var closingTasks: [Task<Void, Never>] = []
     private let escapeHotKey = BreakWarningHotKey()
-    private let cursorCountdown = CursorBreakCountdownPresenter()
+    private let cursorCountdown = CursorBreakCountdownPresenter.shared
 
     func show(
         endsAt: Date,

@@ -3,6 +3,8 @@ import SwiftUI
 
 @MainActor
 final class CursorBreakCountdownPresenter {
+    static let shared = CursorBreakCountdownPresenter()
+
     private(set) var panel: NSPanel?
     private var globalMouseMonitor: Any?
     private var localMouseMonitor: Any?
@@ -31,9 +33,9 @@ final class CursorBreakCountdownPresenter {
     }
 
     func showMicroReminder(color: MicroReminderColor) {
-        show(content: AnyView(CursorMicroReminderView(color: color)),
+        show(content: AnyView(CursorMicroReminderView(color: color, looping: false)),
              size: CursorMicroReminderView.panelSize,
-             endsAt: .now.addingTimeInterval(6))
+             endsAt: .now.addingTimeInterval(FlameAnimationTimeline.cursorCycleDuration))
     }
 
     private func show(content rawContent: AnyView, size: CGSize, endsAt: Date?) {
@@ -70,7 +72,7 @@ final class CursorBreakCountdownPresenter {
             panel.ignoresMouseEvents = true
             panel.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()) + 1)
             panel.hidesOnDeactivate = false
-            panel.collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .transient]
+            panel.collectionBehavior = [.fullScreenAuxiliary, .canJoinAllSpaces, .canJoinAllApplications, .ignoresCycle, .transient]
             panel.isReleasedWhenClosed = false
 
             self.panel = panel
@@ -131,10 +133,14 @@ final class CursorBreakCountdownPresenter {
         if !panel.isVisible { panel.orderFrontRegardless() }
     }
 
-    /// One shared left-side anchor for countdown, typing and automatic-pause badges.
+    /// One shared anchor for countdown, typing and automatic-pause badges, flipping right at the left edge.
     static func origin(beside pointer: NSPoint, size: CGSize, screenFrame: NSRect) -> NSPoint {
-        NSPoint(
-            x: min(max(pointer.x - size.width - 10, screenFrame.minX), screenFrame.maxX - size.width),
+        let leftX = pointer.x - size.width - 10
+        let x = leftX < screenFrame.minX
+            ? min(pointer.x + 18, screenFrame.maxX - size.width)
+            : min(leftX, screenFrame.maxX - size.width)
+        return NSPoint(
+            x: x,
             y: min(max(pointer.y - size.height / 2 - 6, screenFrame.minY), screenFrame.maxY - size.height)
         )
     }
@@ -189,8 +195,10 @@ struct CursorMeetingPauseView: View {
     static let panelSize = CursorPauseBadgeStyle.panelSize
     private static let entranceDuration = 0.18
     private static let holdDuration = 1.5
+    private static let exitDuration = 0.16
     static let displayDuration = entranceDuration + holdDuration
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isVisible = false
 
     var body: some View {
@@ -199,14 +207,19 @@ struct CursorMeetingPauseView: View {
             Capsule().frame(width: 3, height: 14)
         }
         .modifier(CursorPauseBadgeStyle())
+        .scaleEffect(isVisible || reduceMotion ? 1 : 0.82)
         .opacity(isVisible ? 1 : 0)
         .task {
             repeat {
-                withAnimation(.easeOut(duration: Self.entranceDuration)) { isVisible = true }
+                withAnimation(reduceMotion ? .easeOut(duration: 0.12) : .easeOut(duration: Self.entranceDuration)) {
+                    isVisible = true
+                }
                 do {
-                    try await Task.sleep(for: .seconds(Self.entranceDuration + Self.holdDuration))
+                    try await Task.sleep(for: .seconds(Self.entranceDuration + Self.holdDuration - (repeats ? 0 : Self.exitDuration)))
                 } catch { return }
-                isVisible = false
+                withAnimation(reduceMotion ? .easeIn(duration: 0.1) : .easeIn(duration: Self.exitDuration)) {
+                    isVisible = false
+                }
                 guard repeats else { return }
                 do {
                     try await Task.sleep(for: .seconds(0.8))
@@ -220,41 +233,64 @@ struct CursorMeetingPauseView: View {
 struct CursorTypingPauseView: View {
     static let panelSize = CursorPauseBadgeStyle.panelSize
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
     var body: some View {
         Image(systemName: "keyboard")
-            .font(.system(size: 18, weight: .regular))
+            .font(.system(size: 16, weight: .medium))
             .modifier(CursorPauseBadgeStyle())
+            .scaleEffect(appeared || reduceMotion ? 1 : 0.82)
+            .opacity(appeared ? 1 : 0)
+            .onAppear {
+                withAnimation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.28, dampingFraction: 0.78)) {
+                    appeared = true
+                }
+            }
             .accessibilityLabel(Text("warning.typing"))
     }
 }
 
 /// One surface for both automatic-pause indicators in previews and live panels.
 struct CursorPauseBadgeStyle: ViewModifier {
-    static let panelSize = CGSize(width: 40, height: 40)
+    static let panelSize = CGSize(width: 56, height: 56)
+    private static let badgeSize: CGFloat = 38
 
     func body(content: Content) -> some View {
-        content
-            .foregroundStyle(.white.opacity(0.92))
-            .frame(width: 32, height: 32)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.12), .white.opacity(0.02), .black.opacity(0.08)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
+        Group {
+            if #available(macOS 26.0, *) {
+                content
+                    .foregroundStyle(.white.opacity(0.94))
+                    .frame(width: Self.badgeSize, height: Self.badgeSize)
+                    .glassEffect(.regular, in: Circle())
+            } else {
+                content
+                    .foregroundStyle(.white.opacity(0.94))
+                    .frame(width: Self.badgeSize, height: Self.badgeSize)
+                    .background {
+                        Circle()
+                            .fill(.ultraThinMaterial)
+                            .overlay {
+                                Circle()
+                                    .fill(LinearGradient(
+                                        colors: [.white.opacity(0.14), .white.opacity(0.02), .black.opacity(0.08)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ))
+                            }
+                    }
+                    .overlay {
+                        Circle()
+                            .strokeBorder(LinearGradient(
+                                colors: [.white.opacity(0.36), .white.opacity(0.08)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.24), radius: 6, y: 2)
             }
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(LinearGradient(
-                        colors: [.white.opacity(0.34), .white.opacity(0.08)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ), lineWidth: 0.5)
-            }
-            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
-            .frame(width: Self.panelSize.width, height: Self.panelSize.height)
-            .environment(\.colorScheme, .dark)
+        }
+        .frame(width: Self.panelSize.width, height: Self.panelSize.height)
+        .environment(\.colorScheme, .dark)
     }
 }
