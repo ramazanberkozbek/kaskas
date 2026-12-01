@@ -68,11 +68,11 @@ nonisolated struct NotchShape: Shape {
 }
 
 nonisolated struct BreakWarningNotchMetrics: Equatable, Sendable {
-    static let openedTopCornerRadius: CGFloat = 16
-    static let openedBottomCornerRadius: CGFloat = 22
+    static let openedTopCornerRadius: CGFloat = 18
+    static let openedBottomCornerRadius: CGFloat = 26
     static let closedTopCornerRadius: CGFloat = 6
     static let closedBottomCornerRadius: CGFloat = 12
-    static let horizontalContentPadding: CGFloat = 18
+    static let horizontalContentPadding: CGFloat = 28
     static let shadowHorizontalPadding: CGFloat = 24
     static let shadowBottomPadding: CGFloat = 28
 
@@ -102,7 +102,7 @@ nonisolated struct BreakWarningNotchMetrics: Equatable, Sendable {
     }
 
     var openedBodyWidth: CGFloat {
-        max(460, closedWidth + 256)
+        max(528, closedWidth + 320)
     }
 
     var contentWidth: CGFloat {
@@ -114,11 +114,11 @@ nonisolated struct BreakWarningNotchMetrics: Equatable, Sendable {
     }
 
     var topRowHeight: CGFloat {
-        hasHardwareNotch ? max(34, closedHeight) : 34
+        hasHardwareNotch ? max(38, closedHeight) : 38
     }
 
     var topContentInset: CGFloat {
-        hasHardwareNotch ? 0 : 10
+        hasHardwareNotch ? 4 : 14
     }
 
     var openedShapeWidth: CGFloat {
@@ -126,7 +126,7 @@ nonisolated struct BreakWarningNotchMetrics: Equatable, Sendable {
     }
 
     var openedShapeHeight: CGFloat {
-        topContentInset + topRowHeight + 96
+        topContentInset + topRowHeight + 116
     }
 
     var collapsedShapeWidth: CGFloat {

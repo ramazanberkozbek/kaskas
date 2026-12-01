@@ -134,19 +134,19 @@ struct BreakWarningView: View {
 
     private var closeShortcutHint: some View {
         Text("⌥Esc")
-            .font(.system(size: 10.5, weight: .medium))
-            .foregroundStyle(.white.opacity(0.32))
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(.white.opacity(0.36))
             .accessibilityHidden(true)
     }
 
     private var statusBadge: some View {
         Image(systemName: pausedRemaining == nil ? "timer" : "pause.fill")
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: 13.5, weight: .semibold))
             .foregroundStyle(.white.opacity(0.85))
-            .frame(width: 24, height: 24)
-            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
+            .frame(width: 26, height: 26)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
             .overlay {
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: 8)
                     .stroke(Color.white.opacity(0.16), lineWidth: 1)
             }
             .accessibilityHidden(true)
@@ -154,20 +154,20 @@ struct BreakWarningView: View {
 
     private func countdownLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 15, weight: .semibold))
+            .font(.system(size: 17, weight: .semibold))
             .monospacedDigit()
             .foregroundStyle(.white)
     }
 
     private var expandedBody: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 18) {
             Text(pausedRemaining == nil ? "warning.subtitle" : "warning.typingPaused")
-                .font(.system(size: 13, weight: .regular))
-                .foregroundStyle(.white.opacity(0.68))
+                .font(.system(size: 14.5, weight: .regular))
+                .foregroundStyle(.white.opacity(0.72))
                 .lineLimit(1)
                 .minimumScaleFactor(0.9)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 WarningActionButton(title: "warning.oneMinute", accent: accent) {
                     onPostpone(60)
                 }
@@ -186,8 +186,8 @@ struct BreakWarningView: View {
                 )
             }
         }
-        .padding(.top, 12)
-        .padding(.bottom, 18)
+        .padding(.top, 16)
+        .padding(.bottom, 26)
         .frame(width: metrics.contentWidth, alignment: .leading)
         .opacity(isExpanded ? 1 : 0)
         .scaleEffect(isExpanded || reduceMotion ? 1 : 0.90, anchor: .top)
@@ -203,9 +203,9 @@ private struct WarningCloseButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.white.opacity(isHovered ? 0.90 : 0.45))
-                .frame(width: 24, height: 24)
+                .frame(width: 26, height: 26)
                 .background(
                     Color.white.opacity(isHovered ? 0.14 : 0.06),
                     in: Circle()
@@ -234,10 +234,10 @@ private struct WarningActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 13.5, weight: .medium))
                 .foregroundStyle(.white.opacity(prominent ? 1.0 : (isHovered ? 0.95 : 0.85)))
-                .padding(.horizontal, 13)
-                .frame(height: 32)
+                .padding(.horizontal, 15)
+                .frame(height: 36)
                 .background(backgroundColor, in: Capsule())
                 .overlay {
                     Capsule()

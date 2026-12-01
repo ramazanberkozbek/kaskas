@@ -504,21 +504,21 @@ private struct MiniBreakWarningView: View {
         let timeString = String(format: "%02d:%02d", seconds / 60, seconds % 60)
         let shape = NotchShape(topCornerRadius: topCornerRadius, bottomCornerRadius: bottomCornerRadius)
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
                 HStack(spacing: 5) {
                     Image(systemName: "timer")
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.system(size: 8.5, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.85))
-                        .frame(width: 15, height: 15)
-                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
+                        .frame(width: 16, height: 16)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 4.5))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 4)
+                            RoundedRectangle(cornerRadius: 4.5)
                                 .stroke(Color.white.opacity(0.16), lineWidth: 0.5)
                         }
 
                     Text(timeString)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                 }
@@ -529,13 +529,13 @@ private struct MiniBreakWarningView: View {
 
                 HStack(spacing: 4) {
                     Text("⌥Esc")
-                        .font(.system(size: 7, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.32))
+                        .font(.system(size: 7.5, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.36))
 
                     Image(systemName: "xmark")
-                        .font(.system(size: 6.5, weight: .bold))
+                        .font(.system(size: 7, weight: .bold))
                         .foregroundStyle(.white.opacity(0.45))
-                        .frame(width: 14, height: 14)
+                        .frame(width: 15, height: 15)
                         .background(Color.white.opacity(0.06), in: Circle())
                         .overlay {
                             Circle()
@@ -544,14 +544,14 @@ private struct MiniBreakWarningView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .frame(height: 24)
+            .frame(height: 26)
 
             Text("warning.subtitle")
-                .font(.system(size: 8.5, weight: .regular))
-                .foregroundStyle(.white.opacity(0.68))
+                .font(.system(size: 9.5, weight: .regular))
+                .foregroundStyle(.white.opacity(0.72))
                 .lineLimit(1)
 
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 miniButton("warning.oneMinute")
                 miniButton("warning.fiveMinutes")
                 miniButton("warning.fifteenMinutes")
@@ -559,9 +559,9 @@ private struct MiniBreakWarningView: View {
                 miniButton("warning.startNow", prominent: true)
             }
         }
-        .padding(.horizontal, topCornerRadius + 10)
-        .padding(.bottom, 11)
-        .frame(width: 276)
+        .padding(.horizontal, topCornerRadius + 15)
+        .padding(.bottom, 14)
+        .frame(width: 300)
         .background(.black)
         .clipShape(shape)
         .overlay(alignment: .top) {
@@ -578,10 +578,10 @@ private struct MiniBreakWarningView: View {
 
     private func miniButton(_ title: LocalizedStringKey, prominent: Bool = false) -> some View {
         Text(title)
-            .font(.system(size: 8.2, weight: .medium))
+            .font(.system(size: 9, weight: .medium))
             .foregroundStyle(.white.opacity(prominent ? 1.0 : 0.85))
-            .padding(.horizontal, 7)
-            .frame(height: 20)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
             .background(
                 prominent ? startAccent.opacity(0.18) : Color.white.opacity(0.06),
                 in: Capsule()
