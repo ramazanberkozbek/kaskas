@@ -108,7 +108,6 @@ struct StatisticsView: View {
             .settingsPageContent()
         }
         .scrollIndicators(.hidden)
-        .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
             state.updateClock(to: Date())
             reload()
@@ -130,7 +129,7 @@ struct StatisticsView: View {
     private var dateFilterBar: some View {
         StatisticsRangeControls(period: $state.period, endDate: $state.endDate, today: state.today)
             .padding(.vertical, 12)
-            .background(Color(nsColor: .windowBackgroundColor))
+            .background(Theme.Surface.settingsCanvas(for: colorScheme))
             .overlay(alignment: .bottom) { Divider() }
     }
 

@@ -39,6 +39,7 @@ struct SettingsView: View {
         } detail: {
             detailContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Theme.Surface.settingsCanvas(for: effectiveColorScheme))
                 .scrollIndicators(.hidden)
                 .toolbar(removing: .title)
                 // The detail has no toolbar items; let its scrolling content
@@ -238,9 +239,7 @@ private struct SettingsWindowChrome: NSViewRepresentable {
         if window.appearance != targetAppearance {
             window.appearance = targetAppearance
         }
-        let backgroundColor = colorScheme == .dark
-            ? NSColor(red: 0.08, green: 0.08, blue: 0.08, alpha: 1.0)
-            : NSColor.windowBackgroundColor
+        let backgroundColor = Theme.Surface.settingsWindowBackground(for: colorScheme)
         if window.backgroundColor != backgroundColor { window.backgroundColor = backgroundColor }
     }
 }

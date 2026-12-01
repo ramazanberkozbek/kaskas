@@ -1,6 +1,36 @@
+import AppKit
 import SwiftUI
 
 enum Theme {
+    enum Surface {
+        private static let darkCanvasLevel: CGFloat = 0.075
+        private static let darkCardLevel: CGFloat = 0.115
+
+        static func settingsCanvas(for colorScheme: ColorScheme) -> Color {
+            colorScheme == .dark
+                ? Color(red: darkCanvasLevel, green: darkCanvasLevel, blue: darkCanvasLevel)
+                : Color(nsColor: .windowBackgroundColor)
+        }
+
+        static func settingsWindowBackground(for colorScheme: ColorScheme) -> NSColor {
+            colorScheme == .dark
+                ? NSColor(srgbRed: darkCanvasLevel, green: darkCanvasLevel, blue: darkCanvasLevel, alpha: 1.0)
+                : NSColor.windowBackgroundColor
+        }
+
+        static func card(for colorScheme: ColorScheme) -> Color {
+            colorScheme == .dark
+                ? Color(red: darkCardLevel, green: darkCardLevel, blue: darkCardLevel)
+                : Color(nsColor: .controlBackgroundColor)
+        }
+
+        static func cardBorder(for colorScheme: ColorScheme) -> Color {
+            colorScheme == .dark
+                ? Color.white.opacity(0.08)
+                : Color.primary.opacity(0.07)
+        }
+    }
+
     enum Spacing {
         static let extraLarge: CGFloat = 32
     }
