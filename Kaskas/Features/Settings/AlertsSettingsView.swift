@@ -33,7 +33,6 @@ struct AlertsSettingsView: View {
 
                     NotificationDesktopPreview(
                         leadTime: controller.configuration.breakWarningLeadTime,
-                        position: controller.configuration.notificationPosition,
                         isEnabled: controller.configuration.breakWarningEnabled,
                         breakBackground: controller.configuration.breakBackground,
                         customWallpaperPath: controller.configuration.customWallpaperPath
@@ -65,25 +64,6 @@ struct AlertsSettingsView: View {
                                 step: 5,
                                 inputUnit: .seconds
                             )
-                        }
-                        .disabled(!controller.configuration.breakWarningEnabled)
-
-                        Divider()
-                            .padding(.horizontal, SettingsPageLayout.cardInset)
-
-                        settingRow(
-                            title: "settings.alerts.position",
-                            subtitle: "settings.alerts.position.description"
-                        ) {
-                            SettingsMenuPicker(
-                                title: "settings.alerts.position",
-                                selection: positionBinding,
-                                selectedLabel: positionLabel
-                            ) {
-                                Text("settings.alerts.left").tag(NotificationPosition.left)
-                                Text("settings.alerts.center").tag(NotificationPosition.center)
-                                Text("settings.alerts.right").tag(NotificationPosition.right)
-                            }
                         }
                         .disabled(!controller.configuration.breakWarningEnabled)
                     }
@@ -437,18 +417,6 @@ struct AlertsSettingsView: View {
         }
     }
 
-    private var positionLabel: Text {
-        switch controller.configuration.notificationPosition {
-        case .left: Text("settings.alerts.left")
-        case .center: Text("settings.alerts.center")
-        case .right: Text("settings.alerts.right")
-        }
-    }
-
-    private var positionBinding: Binding<NotificationPosition> {
-        binding(for: \.notificationPosition)
-    }
-
     private func binding<Value>(for keyPath: WritableKeyPath<FocusConfiguration, Value>) -> Binding<Value> {
         Binding {
             controller.configuration[keyPath: keyPath]
@@ -462,7 +430,6 @@ struct AlertsSettingsView: View {
 
 private struct NotificationDesktopPreview: View {
     let leadTime: TimeInterval
-    let position: NotificationPosition
     let isEnabled: Bool
     var breakBackground: BreakBackground = .emeraldAurora
     var customWallpaperPath: String? = nil
@@ -507,11 +474,11 @@ private struct NotificationDesktopPreview: View {
 
             if isEnabled {
                 MiniBreakWarningView(leadTime: leadTime)
-                    .frame(maxWidth: .infinity, alignment: alignment)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 42)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: position)
             } else {
+                NotchShape(topCornerRadius: 4, bottomCornerRadius: 8)
+                    .fill(.black)
+                    .frame(width: 86, height: 24)
+
                 VStack(spacing: 8) {
                     Image(systemName: "bell.slash.fill")
                         .font(.system(size: 24))
@@ -536,82 +503,108 @@ private struct NotificationDesktopPreview: View {
         .accessibilityHidden(true)
         .task { await wallpaper.load() }
     }
-
-    private var alignment: Alignment {
-        switch position {
-        case .left: .leading
-        case .center: .center
-        case .right: .trailing
-        }
-    }
 }
 
 private struct MiniBreakWarningView: View {
     let leadTime: TimeInterval
     private let accent = Color(red: 1, green: 0.62, blue: 0.39)
+    private let startAccent = Color(red: 0.25, green: 0.80, blue: 0.56)
+    private let topCornerRadius: CGFloat = 10
+    private let bottomCornerRadius: CGFloat = 14
 
     var body: some View {
         let seconds = Int(leadTime)
         let timeString = String(format: "%02d:%02d", seconds / 60, seconds % 60)
+        let shape = NotchShape(topCornerRadius: topCornerRadius, bottomCornerRadius: bottomCornerRadius)
 
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(accent)
-                    .frame(width: 24, height: 24)
-                    .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(accent.opacity(0.7), lineWidth: 1)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 0) {
+                HStack(spacing: 5) {
+                    Image(systemName: "timer")
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .frame(width: 15, height: 15)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 4)
+                                .stroke(Color.white.opacity(0.16), lineWidth: 0.5)
+                        }
 
-                VStack(alignment: .leading, spacing: 1) {
                     Text(timeString)
-                        .font(NotificationTypography.title(scale: 0.62))
+                        .font(.system(size: 10, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
-
-                    Text("warning.subtitle")
-                        .font(NotificationTypography.message(scale: 0.65))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .lineLimit(1)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                Spacer(minLength: 0)
+                Color.clear
+                    .frame(width: 82)
 
-                Image(systemName: "xmark")
-                    .font(.system(size: 7, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.35))
-                    .frame(width: 14, height: 14)
-                    .background(Color.white.opacity(0.04), in: Circle())
+                HStack(spacing: 4) {
+                    Text("⌥Esc")
+                        .font(.system(size: 7, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.32))
+
+                    Image(systemName: "xmark")
+                        .font(.system(size: 6.5, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .frame(width: 14, height: 14)
+                        .background(Color.white.opacity(0.06), in: Circle())
+                        .overlay {
+                            Circle()
+                                .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+                        }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            .frame(height: 24)
 
-            HStack(spacing: 3) {
-                miniButton("warning.startNow", prominent: true)
+            Text("warning.subtitle")
+                .font(.system(size: 8.5, weight: .regular))
+                .foregroundStyle(.white.opacity(0.68))
+                .lineLimit(1)
+
+            HStack(spacing: 4) {
                 miniButton("warning.oneMinute")
                 miniButton("warning.fiveMinutes")
                 miniButton("warning.fifteenMinutes")
+                Spacer(minLength: 4)
+                miniButton("warning.startNow", prominent: true)
             }
         }
-        .padding(9)
-        .frame(width: 236)
-        .modifier(NotificationGlassBackground(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+        .padding(.horizontal, topCornerRadius + 10)
+        .padding(.bottom, 11)
+        .frame(width: 276)
+        .background(.black)
+        .clipShape(shape)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(.black)
+                .frame(height: 1)
+                .padding(.horizontal, topCornerRadius)
+        }
+        .overlay {
+            shape.stroke(Color.white.opacity(0.09), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
     }
 
     private func miniButton(_ title: LocalizedStringKey, prominent: Bool = false) -> some View {
         Text(title)
-            .font(NotificationTypography.action(scale: 0.62))
+            .font(.system(size: 8.2, weight: .medium))
             .foregroundStyle(.white.opacity(prominent ? 1.0 : 0.85))
-            .padding(.horizontal, 6)
-            .frame(height: 18)
+            .padding(.horizontal, 7)
+            .frame(height: 20)
             .background(
-                prominent ? Color.white.opacity(0.12) : Color.white.opacity(0.04),
+                prominent ? startAccent.opacity(0.18) : Color.white.opacity(0.06),
                 in: Capsule()
             )
             .overlay {
-                Capsule().stroke(Color.white.opacity(prominent ? 0.24 : 0.15), lineWidth: 0.5)
+                Capsule()
+                    .stroke(
+                        prominent ? startAccent.opacity(0.45) : Color.white.opacity(0.14),
+                        lineWidth: 0.5
+                    )
             }
     }
 }
