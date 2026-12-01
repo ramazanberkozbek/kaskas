@@ -94,4 +94,15 @@ struct BreakWarningPresentationTests {
         try await Task.sleep(for: .seconds(0.4))
         #expect(presenter.panel == nil)
     }
+
+    @Test func breakDismissFadesOutWithoutReapplyingEntryTransform() {
+        let hidden = BreakRevealState.Phase.hidden
+        let revealed = BreakRevealState.Phase.revealed
+        let dismissing = BreakRevealState.Phase.dismissing
+
+        #expect(!hidden.isVisible && hidden.contentScale(reduceMotion: false) > 1 && hidden.revealOffsetY(reduceMotion: false) > 0)
+        #expect(revealed.isVisible && revealed.contentScale(reduceMotion: false) == 1 && revealed.revealOffsetY(reduceMotion: false) == 0)
+        #expect(!dismissing.isVisible && dismissing.contentScale(reduceMotion: false) == 1 && dismissing.revealOffsetY(reduceMotion: false) == 0)
+        #expect(hidden.contentScale(reduceMotion: true) == 1 && hidden.revealOffsetY(reduceMotion: true) == 0)
+    }
 }

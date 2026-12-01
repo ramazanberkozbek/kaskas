@@ -64,7 +64,7 @@ final class BreakPresenter {
         dismissPanels()
         guard !screens.isEmpty else { return }
 
-        presentation = Presentation(
+        let nextPresentation = Presentation(
             endsAt: endsAt,
             configuration: configuration,
             isPreview: isPreview,
@@ -74,8 +74,9 @@ final class BreakPresenter {
             onOpenSettings: onOpenSettings
         )
         if isReplacingVisibleBreak {
-            presentation?.revealState.isRevealed = true
+            nextPresentation.revealState.phase = .revealed
         }
+        presentation = nextPresentation
         screenChangeObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
@@ -87,9 +88,13 @@ final class BreakPresenter {
         }
         rebuildPanels(on: screens)
 
-        let revealState = presentation?.revealState
-        DispatchQueue.main.async {
-            revealState?.isRevealed = true
+        if !isReplacingVisibleBreak {
+            let revealState = nextPresentation.revealState
+            DispatchQueue.main.async {
+                if revealState.phase == .hidden {
+                    revealState.phase = .revealed
+                }
+            }
         }
     }
 
@@ -98,7 +103,7 @@ final class BreakPresenter {
             let fadingPanels = panels
             fadingPanels.forEach { $0.ignoresMouseEvents = true }
             panels.removeAll()
-            presentation.revealState.isRevealed = false
+            presentation.revealState.phase = .dismissing
             DispatchQueue.main.asyncAfter(deadline: .now() + BreakTransitionTiming.dismissDuration) {
                 fadingPanels.forEach { $0.orderOut(nil) }
             }

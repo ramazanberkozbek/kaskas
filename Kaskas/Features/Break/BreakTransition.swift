@@ -4,7 +4,23 @@ import SwiftUI
 /// Drives the reveal and dismissal animation shared by every break panel.
 @MainActor
 final class BreakRevealState: ObservableObject {
-    @Published var isRevealed = false
+    enum Phase {
+        case hidden
+        case revealed
+        case dismissing
+
+        var isVisible: Bool { self == .revealed }
+
+        func contentScale(reduceMotion: Bool) -> CGFloat {
+            self == .hidden && !reduceMotion ? 1.06 : 1
+        }
+
+        func revealOffsetY(reduceMotion: Bool) -> CGFloat {
+            self == .hidden && !reduceMotion ? 18 : 0
+        }
+    }
+
+    @Published var phase: Phase = .hidden
 }
 
 enum BreakTransitionTiming {
@@ -19,30 +35,30 @@ struct BreakTransitionContainer<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let isRevealed = revealState.isRevealed
+        let phase = revealState.phase
         ZStack {
             // Blur and dim the desktop together so the sharp/blurred overlap stays brief.
             ZStack {
                 DesktopBlurView()
                 Color.black.opacity(0.3)
             }
-            .opacity(isRevealed ? 1 : 0)
+            .opacity(phase.isVisible ? 1 : 0)
             .animation(
-                isRevealed ? .easeOut(duration: 0.3) : .easeIn(duration: BreakTransitionTiming.dismissDuration),
-                value: isRevealed
+                phase.isVisible ? .easeOut(duration: 0.3) : .easeIn(duration: BreakTransitionTiming.dismissDuration),
+                value: phase
             )
 
             content()
-                .opacity(isRevealed ? 1 : 0)
-                .scaleEffect(isRevealed || reduceMotion ? 1 : 1.06)
+                .opacity(phase.isVisible ? 1 : 0)
+                .scaleEffect(phase.contentScale(reduceMotion: reduceMotion))
                 .animation(
-                    isRevealed
+                    phase.isVisible
                         ? .easeOut(duration: 1.1).delay(0.2)
                         : .easeIn(duration: BreakTransitionTiming.dismissDuration),
-                    value: isRevealed
+                    value: phase
                 )
         }
-        .environment(\.isBreakRevealed, isRevealed)
+        .environment(\.breakRevealPhase, phase)
         .ignoresSafeArea()
     }
 }
@@ -60,32 +76,32 @@ private struct DesktopBlurView: NSViewRepresentable {
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
 }
 
-private struct BreakRevealedKey: EnvironmentKey {
-    static let defaultValue = true
+private struct BreakRevealPhaseKey: EnvironmentKey {
+    static let defaultValue: BreakRevealState.Phase = .revealed
 }
 
 extension EnvironmentValues {
-    var isBreakRevealed: Bool {
-        get { self[BreakRevealedKey.self] }
-        set { self[BreakRevealedKey.self] = newValue }
+    var breakRevealPhase: BreakRevealState.Phase {
+        get { self[BreakRevealPhaseKey.self] }
+        set { self[BreakRevealPhaseKey.self] = newValue }
     }
 }
 
 private struct BreakRevealModifier: ViewModifier {
     let delay: TimeInterval
 
-    @Environment(\.isBreakRevealed) private var isRevealed
+    @Environment(\.breakRevealPhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .opacity(isRevealed ? 1 : 0)
-            .offset(y: isRevealed || reduceMotion ? 0 : 18)
+            .opacity(phase.isVisible ? 1 : 0)
+            .offset(y: phase.revealOffsetY(reduceMotion: reduceMotion))
             .animation(
-                isRevealed
+                phase.isVisible
                     ? .spring(response: 0.6, dampingFraction: 0.85).delay(delay)
                     : .easeIn(duration: BreakTransitionTiming.dismissDuration * 0.6),
-                value: isRevealed
+                value: phase
             )
     }
 }
