@@ -105,4 +105,18 @@ struct BreakWarningPresentationTests {
         #expect(!dismissing.isVisible && dismissing.contentScale(reduceMotion: false) == 1 && dismissing.revealOffsetY(reduceMotion: false) == 0)
         #expect(hidden.contentScale(reduceMotion: true) == 1 && hidden.revealOffsetY(reduceMotion: true) == 0)
     }
+
+    @Test func breakPanelsLockInitialFullScreenLayoutWithoutWindowAnimation() {
+        let screens = NSScreen.screens
+        guard !screens.isEmpty else { return }
+        let presenter = BreakPresenter()
+        defer { presenter.dismiss() }
+        presenter.show(endsAt: Date().addingTimeInterval(20), configuration: FocusConfiguration(), isPreview: true,
+                       onSnooze: {}, onSkip: {}, onLockScreen: {}, onOpenSettings: {})
+        #expect(presenter.presentedPanels.count == screens.count)
+        for (panel, screen) in zip(presenter.presentedPanels, screens) {
+            #expect(panel.isVisible && panel.animationBehavior == .none && panel.contentViewController == nil)
+            #expect(panel.frame == screen.frame && panel.contentView?.frame.size == screen.frame.size)
+        }
+    }
 }

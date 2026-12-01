@@ -42,22 +42,26 @@ struct BreakTransitionContainer<Content: View>: View {
                 DesktopBlurView()
                 Color.black.opacity(0.3)
             }
-            .opacity(phase.isVisible ? 1 : 0)
             .animation(
-                phase.isVisible ? .easeOut(duration: 0.3) : .easeIn(duration: BreakTransitionTiming.dismissDuration),
-                value: phase
-            )
+                phase.isVisible
+                    ? .easeOut(duration: 0.3)
+                    : .easeIn(duration: BreakTransitionTiming.dismissDuration)
+            ) { view in
+                view.opacity(phase.isVisible ? 1 : 0)
+            }
 
             content()
-                .opacity(phase.isVisible ? 1 : 0)
-                .scaleEffect(phase.contentScale(reduceMotion: reduceMotion))
                 .animation(
                     phase.isVisible
                         ? .easeOut(duration: 1.1).delay(0.2)
-                        : .easeIn(duration: BreakTransitionTiming.dismissDuration),
-                    value: phase
-                )
+                        : .easeIn(duration: BreakTransitionTiming.dismissDuration)
+                ) { view in
+                    view
+                        .opacity(phase.isVisible ? 1 : 0)
+                        .scaleEffect(phase.contentScale(reduceMotion: reduceMotion))
+                }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(\.breakRevealPhase, phase)
         .ignoresSafeArea()
     }
@@ -95,14 +99,15 @@ private struct BreakRevealModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .opacity(phase.isVisible ? 1 : 0)
-            .offset(y: phase.revealOffsetY(reduceMotion: reduceMotion))
             .animation(
                 phase.isVisible
                     ? .spring(response: 0.6, dampingFraction: 0.85).delay(delay)
-                    : .easeIn(duration: BreakTransitionTiming.dismissDuration * 0.6),
-                value: phase
-            )
+                    : .easeIn(duration: BreakTransitionTiming.dismissDuration * 0.6)
+            ) { view in
+                view
+                    .opacity(phase.isVisible ? 1 : 0)
+                    .offset(y: phase.revealOffsetY(reduceMotion: reduceMotion))
+            }
     }
 }
 

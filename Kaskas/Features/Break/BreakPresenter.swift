@@ -25,6 +25,7 @@ final class BreakPresenter {
     }
 
     private var panels: [BreakPanel] = []
+    var presentedPanels: [NSPanel] { panels }
     private var presentation: Presentation?
     private var screenLayout: [ScreenLayout] = []
     private var screenChangeObserver: NSObjectProtocol?
@@ -89,6 +90,7 @@ final class BreakPresenter {
         rebuildPanels(on: screens)
 
         if !isReplacingVisibleBreak {
+            CATransaction.flush()
             let revealState = nextPresentation.revealState
             DispatchQueue.main.async {
                 if revealState.phase == .hidden {
@@ -155,17 +157,19 @@ final class BreakPresenter {
         var primaryPanel: BreakPanel?
 
         for screen in screens {
+            let contentRect = NSRect(origin: .zero, size: screen.frame.size)
             let panel = BreakPanel(
-                contentRect: screen.frame,
+                contentRect: contentRect,
                 styleMask: [.borderless, .nonactivatingPanel],
                 backing: .buffered,
                 defer: false,
                 screen: screen
             )
             panel.onEscape = presentation.onSkip
+            let hostingView: NSView
             if primaryPanel == nil && screen == primaryScreen {
                 primaryPanel = panel
-                panel.contentViewController = NSHostingController(rootView: BreakTransitionContainer(
+                let view = NSHostingView(rootView: BreakTransitionContainer(
                     revealState: presentation.revealState
                 ) {
                     BreakView(
@@ -178,8 +182,10 @@ final class BreakPresenter {
                         onOpenSettings: presentation.onOpenSettings
                     )
                 }.environment(\.locale, presentation.configuration.appLanguage.locale))
+                view.sizingOptions = []
+                hostingView = view
             } else {
-                panel.contentViewController = NSHostingController(rootView: BreakTransitionContainer(
+                let view = NSHostingView(rootView: BreakTransitionContainer(
                     revealState: presentation.revealState
                 ) {
                     BreakBackgroundView(
@@ -187,16 +193,23 @@ final class BreakPresenter {
                         customWallpaperPath: presentation.configuration.customWallpaperPath
                     )
                 })
+                view.sizingOptions = []
+                hostingView = view
             }
+            hostingView.frame = contentRect
+            hostingView.autoresizingMask = [.width, .height]
+            panel.contentView = hostingView
             // Transparent so the desktop shows through while the blur fades in.
             panel.isOpaque = false
             panel.hasShadow = false
             panel.backgroundColor = .clear
+            panel.animationBehavior = .none
             panel.level = .screenSaver
             panel.collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications]
             panel.hidesOnDeactivate = false
             panel.isReleasedWhenClosed = false
             panel.setFrame(screen.frame, display: true)
+            panel.layoutIfNeeded()
             panel.orderFrontRegardless()
             panels.append(panel)
         }
