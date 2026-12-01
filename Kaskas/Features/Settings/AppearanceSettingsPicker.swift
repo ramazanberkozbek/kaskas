@@ -43,8 +43,17 @@ private struct ThemeRadioButton: View {
                     } else {
                         Circle()
                             .fill(colorScheme == .dark
-                                ? (isHovered ? Color(white: 0.32) : Color(white: 0.25))
-                                : (isHovered ? Color(white: 0.74) : Color(white: 0.82)))
+                                ? (isHovered ? Color(white: 0.30) : Color(white: 0.22))
+                                : (isHovered ? Color(white: 0.78) : Color(white: 0.88)))
+                            .overlay {
+                                Circle()
+                                    .strokeBorder(
+                                        colorScheme == .dark
+                                            ? Color.white.opacity(isHovered ? 0.38 : 0.24)
+                                            : Color.black.opacity(isHovered ? 0.28 : 0.18),
+                                        lineWidth: 1
+                                    )
+                            }
                             .frame(width: 14, height: 14)
                     }
                 }

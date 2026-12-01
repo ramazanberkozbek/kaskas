@@ -7,19 +7,17 @@ struct GeneralSettingsView: View {
     @State private var versionClickCount = 0
 
     var body: some View {
-        Form {
-            Section {
-                AppearanceSettingsPicker(selection: appAppearance)
-                    .settingsFormRow()
-            } header: {
-                VStack(alignment: .leading, spacing: SettingsPageLayout.sectionSpacing) {
-                    SettingsPaneHeader(title: "settings.sidebar.general")
-                    sectionHeader("settings.theme.section")
+        ScrollView {
+            VStack(alignment: .leading, spacing: SettingsPageLayout.sectionSpacing) {
+                SettingsPaneHeader(title: "settings.sidebar.general")
+
+                settingsSection("settings.theme.section") {
+                    AppearanceSettingsPicker(selection: appAppearance)
+                        .padding(.horizontal, SettingsPageLayout.cardInset)
+                        .padding(.vertical, 13)
                 }
-                .settingsFormSectionHeader()
-            }
-            Section {
-                Group {
+
+                settingsSection("settings.language.section") {
                     LabeledContent("settings.language.title") {
                         SettingsMenuPicker(
                             title: "settings.language.title",
@@ -31,91 +29,82 @@ struct GeneralSettingsView: View {
                             }
                         }
                     }
+                    .padding(.horizontal, SettingsPageLayout.cardInset)
+                    .padding(.vertical, 11)
                 }
-                .settingsFormRow()
-            } header: {
-                sectionHeader("settings.language.section")
-                    .settingsFormSectionHeader()
-            }
-            Section {
-                Group {
-                    Toggle(isOn: launchAtLogin) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("settings.startup.enabled")
-                            Text("settings.startup.description")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if controller.launchAtLogin.requiresApproval {
-                        Text("settings.startup.approval")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                        Button("settings.startup.openSystemSettings") {
-                            controller.launchAtLogin.openSystemSettings()
-                        }
-                    }
-                    if controller.launchAtLogin.updateFailed {
-                        Text("settings.startup.error")
-                            .font(.callout)
-                            .foregroundStyle(.red)
-                    }
-                }
-                .settingsFormRow()
-            } header: {
-                sectionHeader("settings.startup.section")
-                    .settingsFormSectionHeader()
-            }
-            Section {
-                Group {
-                    Toggle(isOn: showInDock) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("settings.dock.enabled")
-                            Text("settings.dock.description")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .settingsFormRow()
-            } header: {
-                sectionHeader("settings.dock.section")
-                    .settingsFormSectionHeader()
-            }
-            MenuBarAppearanceSettingsView(controller: controller)
-            Section {
-                ProtectionSettingsCardsView(controller: controller)
-                    .settingsFormRow()
-                    .padding(.vertical, 6)
-            } header: {
-                sectionHeader("settings.protection.section")
-                    .settingsFormSectionHeader()
-            }
-            Section {
-                Group {
-                    IdleDetectionTriggerRow(isEnabled: idleDetectionEnabled)
-                    if controller.configuration.idleDetectionEnabled {
-                        SettingsDurationRow(
-                            title: "settings.idle.threshold",
-                            subtitle: "settings.idle.threshold.description",
-                            selection: idleThreshold,
-                            options: [1, 3, 5, 10].map { TimeInterval($0 * 60) }
+
+                settingsSection("settings.startup.section") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        toggleRow(
+                            title: "settings.startup.enabled",
+                            subtitle: "settings.startup.description",
+                            isOn: launchAtLogin
                         )
+                        if controller.launchAtLogin.requiresApproval {
+                            Divider()
+                            Text("settings.startup.approval")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                            Button("settings.startup.openSystemSettings") {
+                                controller.launchAtLogin.openSystemSettings()
+                            }
+                        }
+                        if controller.launchAtLogin.updateFailed {
+                            Divider()
+                            Text("settings.startup.error")
+                                .font(.callout)
+                                .foregroundStyle(.red)
+                        }
+                    }
+                    .padding(.horizontal, SettingsPageLayout.cardInset)
+                    .padding(.vertical, 13)
+                }
+
+                settingsSection("settings.dock.section") {
+                    toggleRow(
+                        title: "settings.dock.enabled",
+                        subtitle: "settings.dock.description",
+                        isOn: showInDock
+                    )
+                    .padding(.horizontal, SettingsPageLayout.cardInset)
+                    .padding(.vertical, 13)
+                }
+
+                MenuBarAppearanceSettingsView(controller: controller)
+
+                settingsSection("settings.protection.section") {
+                    ProtectionSettingsCardsView(controller: controller)
+                        .padding(.horizontal, SettingsPageLayout.cardInset)
+                        .padding(.vertical, 12)
+                }
+
+                settingsSection("settings.idle.section") {
+                    VStack(alignment: .leading, spacing: 0) {
+                        IdleDetectionTriggerRow(isEnabled: idleDetectionEnabled)
+                            .padding(.horizontal, SettingsPageLayout.cardInset)
+                            .padding(.vertical, 13)
+                        if controller.configuration.idleDetectionEnabled {
+                            Divider()
+                                .padding(.horizontal, SettingsPageLayout.cardInset)
+                            SettingsDurationRow(
+                                title: "settings.idle.threshold",
+                                subtitle: "settings.idle.threshold.description",
+                                selection: idleThreshold,
+                                options: [1, 3, 5, 10].map { TimeInterval($0 * 60) }
+                            )
+                            .padding(.horizontal, SettingsPageLayout.cardInset)
+                            .padding(.vertical, 13)
+                        }
                     }
                 }
-                .settingsFormRow()
-            } header: {
-                sectionHeader("settings.idle.section")
-                    .settingsFormSectionHeader()
-            } footer: {
+
                 HStack {
                     Text(appVersionText)
                         .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(.tertiary)
                     Spacer()
                 }
-                .settingsFormSectionHeader()
-                .padding(.top, 8)
+                .padding(.top, 4)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     versionClickCount += 1
@@ -127,10 +116,44 @@ struct GeneralSettingsView: View {
                     }
                 }
             }
+            .settingsPageContent()
         }
-        .settingsGroupedFormLayout()
         .scrollIndicators(.hidden)
         .onAppear { controller.launchAtLogin.refresh() }
+    }
+
+    private func settingsSection<Content: View>(
+        _ title: LocalizedStringKey,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionHeader(title)
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .settingsCard()
+        }
+    }
+
+    private func toggleRow(
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        isOn: Binding<Bool>
+    ) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                Text(subtitle)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Toggle(title, isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+        }
     }
 
     private var appVersionText: String {

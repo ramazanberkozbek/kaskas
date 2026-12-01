@@ -12,21 +12,20 @@ struct MenuBarAppearanceSettingsView: View {
     @State private var isHovered = false
 
     var body: some View {
-        Section {
-            preview
-                .settingsFormRow()
-        } header: {
+        VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("settings.menuBar.title")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .textCase(nil)
                 Text("settings.menuBar.subtitle")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
-                    .textCase(nil)
             }
-            .settingsFormSectionHeader()
+
+            preview
+                .padding(SettingsPageLayout.cardInset)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .settingsCard()
         }
         .onReceive(clock) { now = $0 }
     }

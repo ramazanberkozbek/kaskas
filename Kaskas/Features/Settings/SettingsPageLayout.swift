@@ -6,10 +6,6 @@ enum SettingsPageLayout {
     static let bottomInset: CGFloat = 24
     static let sectionSpacing: CGFloat = 24
     static let cardInset: CGFloat = 16
-
-    // macOS grouped forms supply these insets before contentMargins/padding.
-    fileprivate static let formOuterInset: CGFloat = 20
-    fileprivate static let formContentInset: CGFloat = 10
 }
 
 extension View {
@@ -20,20 +16,26 @@ extension View {
             .padding(.bottom, SettingsPageLayout.bottomInset)
     }
 
-    func settingsGroupedFormLayout() -> some View {
-        formStyle(.grouped)
-            .contentMargins(.horizontal, SettingsPageLayout.horizontalInset - SettingsPageLayout.formOuterInset, for: .scrollContent)
-            .contentMargins(.top, SettingsPageLayout.topInset - SettingsPageLayout.formOuterInset, for: .scrollContent)
-            .contentMargins(.bottom, SettingsPageLayout.bottomInset - SettingsPageLayout.formOuterInset, for: .scrollContent)
+    func settingsCard(cornerRadius: CGFloat = 14) -> some View {
+        modifier(SettingsCardModifier(cornerRadius: cornerRadius))
     }
+}
 
-    func settingsFormSectionHeader() -> some View {
-        // Align native section headings with the outer edge of their cards.
-        padding(.horizontal, -SettingsPageLayout.formContentInset)
-    }
+private struct SettingsCardModifier: ViewModifier {
+    let cornerRadius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
 
-    func settingsFormRow() -> some View {
-        padding(.horizontal, SettingsPageLayout.cardInset - SettingsPageLayout.formContentInset)
+    func body(content: Content) -> some View {
+        content
+            .background(
+                Theme.Surface.card(for: colorScheme),
+                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Theme.Surface.cardBorder(for: colorScheme), lineWidth: 1)
+                    .allowsHitTesting(false)
+            )
     }
 }
 
