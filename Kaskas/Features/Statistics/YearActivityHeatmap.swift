@@ -1,21 +1,65 @@
 import SwiftUI
 
+nonisolated struct YearHeatmapLayout: Equatable, Sendable {
+    let cellSize: CGFloat
+    let cellSpacing: CGFloat
+    let requiresHorizontalScroll: Bool
+
+    static let maxCellSize: CGFloat = 11
+    static let minCellSize: CGFloat = 6
+    static let maxSpacing: CGFloat = 3
+    static let minSpacing: CGFloat = 2
+
+    static func fit(availableWidth: CGFloat, weekCount: Int) -> Self {
+        guard weekCount > 0, availableWidth > 0 else {
+            return Self(cellSize: maxCellSize, cellSpacing: maxSpacing, requiresHorizontalScroll: false)
+        }
+        let columns = CGFloat(weekCount)
+        let gaps = CGFloat(max(0, weekCount - 1))
+
+        let fullWidth = columns * maxCellSize + gaps * maxSpacing
+        if availableWidth >= fullWidth {
+            return Self(cellSize: maxCellSize, cellSpacing: maxSpacing, requiresHorizontalScroll: false)
+        }
+
+        let minimumWidth = columns * minCellSize + gaps * minSpacing
+        if availableWidth < minimumWidth {
+            return Self(cellSize: minCellSize, cellSpacing: minSpacing, requiresHorizontalScroll: true)
+        }
+
+        let rawCellSize = (availableWidth - gaps * minSpacing) / columns
+        let cellSize = min(maxCellSize, max(minCellSize, floor(rawCellSize * 2) / 2))
+        let spacing: CGFloat
+        if gaps > 0 {
+            let rawSpacing = (availableWidth - columns * cellSize) / gaps
+            spacing = min(maxSpacing, max(minSpacing, floor(rawSpacing * 100) / 100))
+        } else {
+            spacing = minSpacing
+        }
+        return Self(cellSize: cellSize, cellSpacing: spacing, requiresHorizontalScroll: false)
+    }
+
+    func totalWidth(weekCount: Int) -> CGFloat {
+        guard weekCount > 0 else { return 0 }
+        return CGFloat(weekCount) * cellSize + CGFloat(max(0, weekCount - 1)) * cellSpacing
+    }
+}
+
 struct YearActivityHeatmap: View {
     let selectedYear: Int
     let data: YearHeatmapData
     let scheme: ColorScheme
 
     @State private var hoveredDate: Date?
+    @State private var availableGridWidth: CGFloat = 0
     @Environment(\.locale) private var locale
-
-    private let cellSize: CGFloat = 11
-    private let cellSpacing: CGFloat = 3
 
     var body: some View {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let weeks = data.weeks
         let activityByDate = data.activityByDate
+        let layout = YearHeatmapLayout.fit(availableWidth: availableGridWidth, weekCount: weeks.count)
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("stats.year.title")
@@ -34,13 +78,13 @@ struct YearActivityHeatmap: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
 
                 HStack(alignment: .bottom, spacing: 7) {
-                    weekdayLabels
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    weekdayLabels(layout: layout)
+                    ScrollView(.horizontal, showsIndicators: layout.requiresHorizontalScroll) {
                         VStack(alignment: .leading, spacing: 6) {
-                            monthLabels(for: weeks, calendar: calendar)
-                            HStack(alignment: .top, spacing: cellSpacing) {
+                            monthLabels(for: weeks, calendar: calendar, layout: layout)
+                            HStack(alignment: .top, spacing: layout.cellSpacing) {
                                 ForEach(weeks.indices, id: \.self) { index in
-                                    VStack(spacing: cellSpacing) {
+                                    VStack(spacing: layout.cellSpacing) {
                                         ForEach(weeks[index], id: \.self) { date in
                                             let isInYear = calendar.component(.year, from: date) == selectedYear
                                             let duration = activityByDate[calendar.startOfDay(for: date)] ?? 0
@@ -51,7 +95,7 @@ struct YearActivityHeatmap: View {
                                                 duration: duration,
                                                 isHovered: hoveredDate == date,
                                                 scheme: scheme,
-                                                cellSize: cellSize,
+                                                cellSize: layout.cellSize,
                                                 onHover: { isHovered in
                                                     if isHovered {
                                                         hoveredDate = date
@@ -67,6 +111,15 @@ struct YearActivityHeatmap: View {
                             }
                         }
                     }
+                    .scrollDisabled(!layout.requiresHorizontalScroll)
+                    .defaultScrollAnchor(layout.requiresHorizontalScroll ? .trailing : .leading)
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.width
+                    } action: { newWidth in
+                        if abs(newWidth - availableGridWidth) > 0.5 {
+                            availableGridWidth = newWidth
+                        }
+                    }
                 }
 
                 Divider()
@@ -76,7 +129,7 @@ struct YearActivityHeatmap: View {
                     ForEach(0..<5) { level in
                         RoundedRectangle(cornerRadius: 2)
                             .fill(Self.color(for: level, scheme: scheme))
-                            .frame(width: cellSize + 2, height: cellSize + 2)
+                            .frame(width: layout.cellSize + 2, height: layout.cellSize + 2)
                     }
                     Text("stats.year.more")
                 }
@@ -89,15 +142,15 @@ struct YearActivityHeatmap: View {
         }
     }
 
-    private func monthLabels(for weeks: [[Date]], calendar: Calendar) -> some View {
-        HStack(spacing: cellSpacing) {
+    private func monthLabels(for weeks: [[Date]], calendar: Calendar, layout: YearHeatmapLayout) -> some View {
+        HStack(spacing: layout.cellSpacing) {
             ForEach(weeks.indices, id: \.self) { index in
                 let firstOfMonth = weeks[index].first {
                     calendar.component(.year, from: $0) == selectedYear &&
                     calendar.component(.day, from: $0) == 1
                 }
                 Color.clear
-                    .frame(width: cellSize, height: 12)
+                    .frame(width: layout.cellSize, height: 12)
                     .overlay(alignment: .leading) {
                         if let firstOfMonth {
                             Text(firstOfMonth.formatted(.dateTime.month(.abbreviated).locale(locale)).uppercased())
@@ -111,18 +164,18 @@ struct YearActivityHeatmap: View {
         .frame(height: 12)
     }
 
-    private var weekdayLabels: some View {
+    private func weekdayLabels(layout: YearHeatmapLayout) -> some View {
         var calendar = Calendar.current
         calendar.locale = locale
         let labels = (0..<7).map { index in
             calendar.shortWeekdaySymbols[(calendar.firstWeekday - 1 + index) % 7]
         }
-        return VStack(alignment: .trailing, spacing: cellSpacing) {
+        return VStack(alignment: .trailing, spacing: layout.cellSpacing) {
             ForEach(0..<7) { index in
                 Text(index == 1 || index == 3 || index == 5 ? labels[index] : "")
                     .font(.system(size: 8))
                     .foregroundStyle(.secondary)
-                    .frame(width: 26, height: cellSize, alignment: .trailing)
+                    .frame(width: 26, height: layout.cellSize, alignment: .trailing)
             }
         }
     }

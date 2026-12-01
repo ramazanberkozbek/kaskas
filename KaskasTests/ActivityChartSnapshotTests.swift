@@ -312,4 +312,13 @@ struct ActivityChartSnapshotTests {
         #expect(!normal.weeks.flatMap { $0 }.contains(leapDay))
         #expect(normal.activityByDate.isEmpty)
     }
+
+    @Test func yearHeatmapLayoutFitsAvailableWidthAndScrollsWhenTooNarrow() {
+        let fitted = YearHeatmapLayout.fit(availableWidth: 567, weekCount: 53)
+        #expect(!fitted.requiresHorizontalScroll && fitted.cellSize == 8.5 && fitted.totalWidth(weekCount: 53) <= 567)
+        let wide = YearHeatmapLayout.fit(availableWidth: 767, weekCount: 53)
+        #expect(!wide.requiresHorizontalScroll && wide.cellSize == 11 && wide.cellSpacing == 3)
+        let narrow = YearHeatmapLayout.fit(availableWidth: 350, weekCount: 53)
+        #expect(narrow.requiresHorizontalScroll && narrow.cellSize == 6)
+    }
 }
