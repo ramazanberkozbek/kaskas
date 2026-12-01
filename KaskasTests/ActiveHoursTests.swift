@@ -21,8 +21,8 @@ struct ActiveHoursTests {
     private func hasAutomaticAlert(_ effects: [SessionEffect]) -> Bool {
         effects.contains { effect in
             switch effect {
-            case .showMicroReminder, .showBreakWarning, .showBreak, .showIdleBreakPrompt,
-                 .showSkippedBreakReminder, .playBreakEndSound, .playBreakStartSound: true
+            case .showMicroReminder, .showBreakWarning, .showBreak,
+                 .playBreakEndSound, .playBreakStartSound: true
             default: false
             }
         }

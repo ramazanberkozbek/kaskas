@@ -42,7 +42,7 @@ extension SessionEngine {
             switch effect {
             case .scheduleNextTick, .cancelScheduler:
                 return nil // Rebuild below: a paused session still needs the next hours boundary.
-            case .showMicroReminder, .showBreakWarning, .showSkippedBreakReminder, .showIdleBreakPrompt:
+            case .showMicroReminder, .showBreakWarning:
                 return isOutside ? nil : effect
             case .showBreak, .playBreakStartSound, .playBreakEndSound:
                 return isOutside && !allowsManualBreak ? nil : effect
@@ -112,8 +112,7 @@ extension SessionEngine {
                 if suspension.reason == .idle || suspension.reason == .system { suspension.awaySince = now }
                 status = .suspended(suspension)
             }
-            effects += [.dismissMicroReminder, .dismissBreakWarning, .dismissBreak,
-                        .dismissSkippedBreakReminder, .dismissIdleBreakReminder]
+            effects += [.dismissMicroReminder, .dismissBreakWarning, .dismissBreak]
             effects.append(.persistSession(record: record, activityKind: currentActivityKind(at: now)))
         }
 
@@ -121,8 +120,7 @@ extension SessionEngine {
             let frozen = FrozenRun.focus(remaining: configuration.focusDuration,
                 total: configuration.focusDuration, nextMicroReminderIn: nil, warningShown: false)
             status = .suspended(Suspension(reason: .outsideActiveHours, awaySince: now, frozen: frozen))
-            effects += [.dismissMicroReminder, .dismissBreakWarning, .dismissSkippedBreakReminder,
-                        .dismissIdleBreakReminder,
+            effects += [.dismissMicroReminder, .dismissBreakWarning,
                         .persistSession(record: nil, activityKind: currentActivityKind(at: now))]
         } else if !outside, status.isOutsideActiveHours {
             resetFocus(at: now)

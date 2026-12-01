@@ -409,7 +409,6 @@ struct SessionLifecycleTests {
         let breakEffects = engine.send(.startBreakNow, at: microReminderTime.addingTimeInterval(5))
         #expect(breakEffects.contains(.dismissMicroReminder))
         #expect(breakEffects.contains(.dismissBreakWarning))
-        #expect(breakEffects.contains(.dismissSkippedBreakReminder))
         #expect(breakEffects.contains(.showBreak(endsAt: microReminderTime.addingTimeInterval(5 + 5 * 60))))
     }
 
@@ -504,9 +503,7 @@ struct SessionLifecycleTests {
 
     @Test
     func meetingEndingDuringIdleClearsPendingSignalAndAllowsNormalFocusOnReturn() {
-        var promptConfig = configuration
-        promptConfig.idlePromptEnabled = true
-        var engine = SessionEngine(configuration: promptConfig, now: startDate)
+        var engine = SessionEngine(configuration: configuration, now: startDate)
         let idleStart = startDate.addingTimeInterval(5 * 60)
         engine.send(.beginIdle(startedAt: idleStart), at: idleStart)
 
@@ -519,13 +516,9 @@ struct SessionLifecycleTests {
         #expect(endEffects.isEmpty)
         #expect(engine.status.isIdlePaused)
 
-        // User returns after short idle (< breakDuration) with idle prompt enabled
+        // User returns after short idle (< breakDuration) -> normal focus resumes immediately
         let returnTime = idleStart.addingTimeInterval(180)
-        let returnEffects = engine.send(.idleReturned(returnedAt: returnTime), at: returnTime)
-        #expect(returnEffects.contains(.showIdleBreakPrompt(duration: 180)))
-
-        // User declines idle break -> normal focus resumes
-        _ = engine.send(.resolveIdle(acceptedAsBreak: false, returnedAt: returnTime), at: returnTime)
+        _ = engine.send(.idleReturned(returnedAt: returnTime), at: returnTime)
         #expect(engine.status.activityKind == .studying)
         #expect(!engine.status.isPaused)
     }
@@ -537,13 +530,9 @@ struct SessionLifecycleTests {
         engine.send(.beginIdle(startedAt: idleStart), at: idleStart)
         #expect(engine.status.isIdlePaused)
 
-        // User returns after short idle (< breakDuration) with default configuration (idlePromptEnabled == false)
+        // User returns after short idle (< breakDuration) -> focus resumes silently
         let returnTime = idleStart.addingTimeInterval(180)
-        let returnEffects = engine.send(.idleReturned(returnedAt: returnTime), at: returnTime)
-        #expect(!returnEffects.contains {
-            if case .showIdleBreakPrompt = $0 { return true }
-            return false
-        })
+        _ = engine.send(.idleReturned(returnedAt: returnTime), at: returnTime)
         #expect(engine.status.activityKind == .studying)
         #expect(!engine.status.isPaused)
     }

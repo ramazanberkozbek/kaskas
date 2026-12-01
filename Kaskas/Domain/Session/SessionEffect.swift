@@ -5,15 +5,11 @@ enum SessionEffect: Equatable, Sendable {
     case dismissMicroReminder
     case dismissBreakWarning
     case dismissBreak
-    case dismissSkippedBreakReminder
-    case dismissIdleBreakReminder
 
     // 2. Overlay presentations
     case showMicroReminder
     case showBreakWarning(endsAt: Date)
     case showBreak(endsAt: Date)
-    case showSkippedBreakReminder
-    case showIdleBreakPrompt(duration: TimeInterval)
 
     // 3. Sounds
     case playBreakStartSound
@@ -30,15 +26,11 @@ enum SessionEffect: Equatable, Sendable {
         switch self {
         case .dismissMicroReminder,
              .dismissBreakWarning,
-             .dismissBreak,
-             .dismissSkippedBreakReminder,
-             .dismissIdleBreakReminder:
+             .dismissBreak:
             return 10
         case .showMicroReminder,
              .showBreakWarning,
-             .showBreak,
-             .showSkippedBreakReminder,
-             .showIdleBreakPrompt:
+             .showBreak:
             return 20
         case .playBreakStartSound,
              .playBreakEndSound:
@@ -67,9 +59,7 @@ struct EffectBatch {
         dismissals.append(contentsOf: [
             .dismissMicroReminder,
             .dismissBreakWarning,
-            .dismissBreak,
-            .dismissSkippedBreakReminder,
-            .dismissIdleBreakReminder
+            .dismissBreak
         ])
     }
 

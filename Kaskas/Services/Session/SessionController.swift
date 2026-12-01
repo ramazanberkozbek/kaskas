@@ -63,8 +63,6 @@ final class SessionController {
     @ObservationIgnored private let breakWarningPresenter: BreakWarningPresenter
     @ObservationIgnored private let breakPresenter: BreakPresenter
     @ObservationIgnored private let settingsPresenter: SettingsPresenter
-    @ObservationIgnored private let skippedBreakNotifier = SkippedBreakNotifier()
-    @ObservationIgnored private let idleBreakNotifier = IdleBreakNotifier()
     @ObservationIgnored private let typingMonitor: any TypingActivityMonitoring
     @ObservationIgnored private let meetingPauseIndicator = CursorBreakCountdownPresenter()
     @ObservationIgnored private var lastProtectionIndicatorAt: Date?
@@ -522,29 +520,10 @@ final class SessionController {
         )
     }
 
-    func previewSkippedBreakReminder() {
-        skippedBreakNotifier.show(onStart: { [weak self] in self?.previewBreak() })
-    }
-
-    func previewIdleBreak() {
-        idleBreakNotifier.show(
-            duration: 300,
-            onAccept: { [weak self] in
-                self?.idleBreakNotifier.dismiss()
-                self?.previewBreak()
-            },
-            onDecline: { [weak self] in
-                self?.idleBreakNotifier.dismiss()
-            }
-        )
-    }
-
     func dismissPreviews() {
         microReminderPresenter.dismissPreview()
         breakWarningPresenter.dismissPreview()
         breakPresenter.dismissPreview()
-        skippedBreakNotifier.dismiss()
-        idleBreakNotifier.dismiss()
     }
 
     // MARK: - Simulation & Time Machine
@@ -725,7 +704,6 @@ final class SessionController {
 
     private func stopIdleMonitoring(at now: Date, preservingIdleState: Bool = false) {
         cursorIdleMonitor.stop()
-        idleBreakNotifier.dismiss()
         if !preservingIdleState, engine.status.isIdlePaused {
             let effects = engine.send(.resolveIdle(acceptedAsBreak: false, returnedAt: now), at: now)
             apply(effects, at: now)
@@ -739,11 +717,6 @@ final class SessionController {
 
     private func presentIdleBreak(returnedAt: Date) {
         let effects = engine.send(.idleReturned(returnedAt: returnedAt), at: returnedAt)
-        apply(effects, at: returnedAt)
-    }
-
-    private func resolveIdleBreak(accepted: Bool, returnedAt: Date) {
-        let effects = engine.send(.resolveIdle(acceptedAsBreak: accepted, returnedAt: returnedAt), at: returnedAt)
         apply(effects, at: returnedAt)
     }
 
@@ -825,12 +798,6 @@ final class SessionController {
             case .dismissBreak:
                 breakPresenter.dismiss()
 
-            case .dismissSkippedBreakReminder:
-                skippedBreakNotifier.dismiss()
-
-            case .dismissIdleBreakReminder:
-                idleBreakNotifier.dismiss()
-
             case .showMicroReminder:
                 guard configuration.microRemindersEnabled else { break }
                 microReminderPresenter.show(
@@ -863,16 +830,6 @@ final class SessionController {
                     onSkip: { [weak self] in self?.skipCurrentBreak() },
                     onLockScreen: { SystemAction.lockScreen() },
                     onOpenSettings: { [weak self] in self?.openSettings() }
-                )
-
-            case .showSkippedBreakReminder:
-                skippedBreakNotifier.show(onStart: { [weak self] in self?.startBreakNow() })
-
-            case .showIdleBreakPrompt(let duration):
-                idleBreakNotifier.show(
-                    duration: duration,
-                    onAccept: { [weak self] in self?.resolveIdleBreak(accepted: true, returnedAt: now) },
-                    onDecline: { [weak self] in self?.resolveIdleBreak(accepted: false, returnedAt: now) }
                 )
 
             case .playBreakStartSound:

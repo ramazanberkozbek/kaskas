@@ -7,7 +7,6 @@ struct SessionState: Codable, Equatable, Sendable {
     let activeConfiguration: FocusConfiguration
     let completedBreaks: Int
     let completedBreaksDay: Date?
-    let consecutiveSkippedBreaks: Int
     let scheduledBreakCount: Int
 
     init(
@@ -17,7 +16,6 @@ struct SessionState: Codable, Equatable, Sendable {
         activeConfiguration: FocusConfiguration,
         completedBreaks: Int = 0,
         completedBreaksDay: Date? = nil,
-        consecutiveSkippedBreaks: Int = 0,
         scheduledBreakCount: Int = 0
     ) {
         self.activeHoursState = activeHoursState
@@ -26,7 +24,6 @@ struct SessionState: Codable, Equatable, Sendable {
         self.activeConfiguration = activeConfiguration
         self.completedBreaks = completedBreaks
         self.completedBreaksDay = completedBreaksDay
-        self.consecutiveSkippedBreaks = consecutiveSkippedBreaks
         self.scheduledBreakCount = scheduledBreakCount
     }
 

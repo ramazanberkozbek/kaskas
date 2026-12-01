@@ -32,10 +32,8 @@ extension SessionEngine {
         send(.completeBreak, at: now)
     }
 
-    @discardableResult
-    mutating func skipBreak(at now: Date = Date()) -> Bool {
-        let effects = send(.skipBreak, at: now)
-        return effects.contains(.showSkippedBreakReminder)
+    mutating func skipBreak(at now: Date = Date()) {
+        send(.skipBreak, at: now)
     }
 
     mutating func snooze() {
@@ -751,59 +749,13 @@ struct SessionEngineTests {
     }
 
     @Test
-    func suggestsBreakAfterThreeConsecutiveSkipsAndResetsAfterTakingABreak() {
-        var engine = SessionEngine(configuration: configuration, now: startDate)
-
-        #expect(engine.skipBreak(at: startDate) == false)
-        #expect(engine.skipBreak(at: startDate.addingTimeInterval(1)) == false)
-        #expect(engine.skipBreak(at: startDate.addingTimeInterval(2)) == true)
-        #expect(engine.consecutiveSkippedBreaks == 3)
-
-        let restored = SessionEngine(configuration: configuration, restoredState: engine.state)
-        #expect(restored.consecutiveSkippedBreaks == 3)
-
-        let breakStart = engine.session.endsAt
-        #expect(engine.process(at: breakStart) == [.fullBreakDue])
-        #expect(engine.process(at: engine.session.endsAt) == [.breakEnded])
-        #expect(engine.consecutiveSkippedBreaks == 0)
-        #expect(engine.skipBreak(at: engine.session.startedAt) == false)
-    }
-
-    @Test
     func skippingAnActiveBreakDoesNotCountAsTakingIt() {
         var engine = SessionEngine(configuration: configuration, now: startDate)
         let breakStart = engine.session.endsAt
         _ = engine.process(at: breakStart)
 
-        #expect(engine.skipBreak(at: breakStart) == false)
+        engine.skipBreak(at: breakStart)
         #expect(engine.breaksTakenToday(at: breakStart) == 0)
-        #expect(engine.consecutiveSkippedBreaks == 1)
-    }
-
-    @Test
-    func endingABreakAfterTwoMinutesDoesNotSuggestAnotherBreak() {
-        var engine = SessionEngine(configuration: configuration, now: startDate)
-        _ = engine.skipBreak(at: startDate)
-        _ = engine.skipBreak(at: startDate.addingTimeInterval(1))
-        let breakStart = engine.session.endsAt
-        _ = engine.process(at: breakStart)
-
-        #expect(engine.skipBreak(at: breakStart.addingTimeInterval(2 * 60)) == false)
-        #expect(engine.consecutiveSkippedBreaks == 0)
-        #expect(engine.breaksTakenToday(at: breakStart.addingTimeInterval(2 * 60)) == 0)
-        #expect(engine.skipBreak(at: engine.session.startedAt) == false)
-    }
-
-    @Test
-    func endingABreakImmediatelyStillCountsAsSkippingIt() {
-        var engine = SessionEngine(configuration: configuration, now: startDate)
-        _ = engine.skipBreak(at: startDate)
-        _ = engine.skipBreak(at: startDate.addingTimeInterval(1))
-        let breakStart = engine.session.endsAt
-        _ = engine.process(at: breakStart)
-
-        #expect(engine.skipBreak(at: breakStart.addingTimeInterval(30)) == true)
-        #expect(engine.consecutiveSkippedBreaks == 3)
     }
 
     @Test

@@ -125,18 +125,6 @@ struct DeveloperSettingsView: View {
                         Label("developer.preview.breakWarning", systemImage: "bell.badge.fill")
                     }
 
-                    Button {
-                        controller.previewSkippedBreakReminder()
-                    } label: {
-                        Label("developer.preview.skippedBreak", systemImage: "forward.fill")
-                    }
-
-                    Button {
-                        controller.previewIdleBreak()
-                    } label: {
-                        Label("developer.preview.idleBreak", systemImage: "moon.fill")
-                    }
-
                     Button(role: .destructive) {
                         controller.dismissPreviews()
                     } label: {

@@ -93,10 +93,7 @@ struct GeneralSettingsView: View {
             }
             Section {
                 Group {
-                    IdleDetectionTriggerRow(
-                        isEnabled: idleDetectionEnabled,
-                        promptEnabled: idlePromptEnabled
-                    )
+                    IdleDetectionTriggerRow(isEnabled: idleDetectionEnabled)
                     if controller.configuration.idleDetectionEnabled {
                         SettingsDurationRow(
                             title: "settings.idle.threshold",
@@ -214,24 +211,12 @@ struct GeneralSettingsView: View {
             controller.updateConfiguration(configuration)
         }
     }
-
-    private var idlePromptEnabled: Binding<Bool> {
-        Binding {
-            controller.configuration.idlePromptEnabled
-        } set: { enabled in
-            var configuration = controller.configuration
-            configuration.idlePromptEnabled = enabled
-            controller.updateConfiguration(configuration)
-        }
-    }
 }
 
-// MARK: - Idle Detection Row & Hover Preview
+// MARK: - Idle Detection Row
 
 private struct IdleDetectionTriggerRow: View {
     @Binding var isEnabled: Bool
-    @Binding var promptEnabled: Bool
-    @State private var showsPreview = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -243,118 +228,10 @@ private struct IdleDetectionTriggerRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            NotificationIndicatorToggleButton(
-                isOn: $promptEnabled,
-                isEnabled: isEnabled,
-                accessibilityLabelKey: "settings.idle.prompt.enabled",
-                showsPreview: $showsPreview
-            )
-            .settingsHoverPreview(isPresented: showsPreview, size: CGSize(width: 294, height: 184)) {
-                SettingsPreviewContainer(captionKey: "settings.idle.prompt.previewCaption") {
-                    IdlePromptCardPreview(promptEnabled: promptEnabled)
-                        .frame(width: 270)
-                }
-            }
-
-            SettingsVerticalDivider()
-
             Toggle("settings.idle.enabled", isOn: $isEnabled)
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
         }
-    }
-}
-
-private struct IdlePromptCardPreview: View {
-    let promptEnabled: Bool
-    @State private var wallpaper = DesktopWallpaperPreview.protection
-
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                if let image = wallpaper.image {
-                    Image(nsImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipped()
-                } else {
-                    LinearGradient(
-                        colors: [Color(red: 0.18, green: 0.30, blue: 0.50), Color(red: 0.42, green: 0.30, blue: 0.44)],
-                        startPoint: .bottomLeading,
-                        endPoint: .topTrailing
-                    )
-                }
-                Color.black.opacity(0.18)
-
-                if promptEnabled {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .top, spacing: 9) {
-                            Image(systemName: "cup.and.saucer.fill")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(Color(red: 1, green: 0.69, blue: 0.2))
-                                .frame(width: 26, height: 26)
-                                .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 7))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 7)
-                                        .stroke(.white.opacity(0.15), lineWidth: 0.5)
-                                }
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("idle.title")
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .foregroundStyle(.white)
-
-                                Text(String(format: String(localized: "idle.question"), 3))
-                                    .font(.system(size: 8.5))
-                                    .foregroundStyle(.white.opacity(0.75))
-                                    .lineLimit(2)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-
-                        HStack(spacing: 5) {
-                            Text("idle.accept")
-                                .font(.system(size: 8.5, weight: .semibold))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(.white.opacity(0.25), in: Capsule())
-                                .foregroundStyle(.white)
-
-                            Text("idle.decline")
-                                .font(.system(size: 8.5, weight: .semibold))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .overlay { Capsule().stroke(.white.opacity(0.3), lineWidth: 0.5) }
-                                .foregroundStyle(.white)
-                        }
-                    }
-                    .padding(9)
-                    .frame(width: 246)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 11))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 11)
-                            .strokeBorder(Color(red: 1, green: 0.69, blue: 0.2).opacity(0.4), lineWidth: 0.8)
-                    }
-                    .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
-                } else {
-                    VStack(spacing: 5) {
-                        Image(systemName: "bell.slash.fill")
-                            .font(.system(size: 20))
-                            .foregroundStyle(.white.opacity(0.55))
-                        Text("settings.protection.notification.off")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.75))
-                    }
-                }
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .clipped()
-        }
-        .frame(height: 130)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .task { await wallpaper.load() }
     }
 }

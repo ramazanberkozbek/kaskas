@@ -129,7 +129,6 @@ extension SessionEngine {
                 guard !status.isManualPaused else { return [] }
                 if status.isIdlePaused {
                     declineIdleBreak(at: now)
-                    effects.dismiss(.dismissIdleBreakReminder)
                 }
                 let record = finishPendingBreak(at: now)
                 beginManualPause(at: now)
@@ -168,7 +167,6 @@ extension SessionEngine {
                 // Watching is not a natural break. Preserve remaining time instead of
                 // crediting the video as time away when the pointer hasn't moved.
                 declineIdleBreak(at: now)
-                effects.dismiss(.dismissIdleBreakReminder)
             }
             if status.isOutsideActiveHours, let reason {
                 suspend(reason: reason, at: now)
@@ -233,7 +231,6 @@ extension SessionEngine {
                 let record = BreakHistoryEntry.idleBreak(
                     from: prev, startedAt: s.awaySince, returnedAt: returnedAt
                 )
-                effects.dismiss(.dismissIdleBreakReminder)
                 if let reason = s.pendingProtectionReason {
                     suspend(reason: reason, at: returnedAt)
                     effects.persist(record: record, kind: currentActivityKind(at: returnedAt))
@@ -251,14 +248,10 @@ extension SessionEngine {
                         meetingPending: s.meetingPending,
                         videoPending: s.videoPending
                     ))
-                    effects.dismiss(.dismissIdleBreakReminder)
                     effects.persist(kind: currentActivityKind(at: returnedAt))
                     effects.schedule(nextEventDate: nextEventDate, isPaused: status.isPaused)
-                } else if activeConfiguration.idlePromptEnabled {
-                    effects.present(.showIdleBreakPrompt(duration: awayDuration))
                 } else {
                     resume(at: returnedAt)
-                    effects.dismiss(.dismissIdleBreakReminder)
                     effects.persist(kind: .studying)
                     effects.schedule(nextEventDate: nextEventDate, isPaused: status.isPaused)
                 }
@@ -266,7 +259,6 @@ extension SessionEngine {
 
         case .resolveIdle(let acceptedAsBreak, let returnedAt):
             guard case .suspended(let s) = status, s.reason == .idle else { return [] }
-            effects.dismiss(.dismissIdleBreakReminder)
             let prev = session
             if acceptedAsBreak {
                 recordCompletedBreak(at: returnedAt)
@@ -333,9 +325,8 @@ extension SessionEngine {
             let completedPendingBreak = finishPendingBreak(at: now)
             if case .suspended(let s) = status, s.reason == .idle {
                 declineIdleBreak(at: now)
-                effects.dismiss(.dismissIdleBreakReminder)
             }
-            effects.dismiss(.dismissMicroReminder, .dismissSkippedBreakReminder, .dismissBreakWarning)
+            effects.dismiss(.dismissMicroReminder, .dismissBreakWarning)
             startBreak(at: now, scheduled: scheduled)
             effects.present(.showBreak(endsAt: session.endsAt))
             effects.play(.playBreakStartSound)
@@ -361,10 +352,7 @@ extension SessionEngine {
             let pendingRecord = finishPendingBreak(at: now)
             let prev = session
             effects.dismiss(.dismissBreakWarning, .dismissBreak)
-            let shouldSuggest = skipBreak(at: now)
-            if shouldSuggest {
-                effects.present(.showSkippedBreakReminder)
-            }
+            skipBreak(at: now)
             let record = pendingRecord ?? BreakHistoryEntry.transition(
                 from: prev, at: now, outcome: .skipped, source: .manual
             )
@@ -571,23 +559,13 @@ fileprivate extension SessionEngine {
         startFocus(at: now)
     }
 
-    @discardableResult
-    mutating func skipBreak(at now: Date = Date()) -> Bool {
-        if case .onBreak(let run) = status,
-           now.timeIntervalSince(run.startedAt) >= Self.meaningfulBreakDuration {
-            consecutiveSkippedBreaks = 0
-            startFocus(at: now)
-            return false
-        }
-        consecutiveSkippedBreaks += 1
+    mutating func skipBreak(at now: Date = Date()) {
         startFocus(at: now)
-        return consecutiveSkippedBreaks % 3 == 0
     }
 
     mutating func recordCompletedBreak(at now: Date) {
         completedBreaks = breaksTakenToday(at: now) + 1
         completedBreaksDay = now
-        consecutiveSkippedBreaks = 0
     }
 
     mutating func snooze() {

@@ -224,7 +224,6 @@ struct SessionStoreTests {
 
         #expect(store.loadConfiguration() == configuration)
         #expect(store.loadSessionState() == engine.state)
-        #expect(store.loadSessionState()?.consecutiveSkippedBreaks == 2)
     }
 
     @Test

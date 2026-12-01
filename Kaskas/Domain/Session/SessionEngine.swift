@@ -1,7 +1,6 @@
 import Foundation
 
 struct SessionEngine: Sendable {
-    static let meaningfulBreakDuration: TimeInterval = 60
     static let meetingResumeDelay: TimeInterval = 60
     static let systemResumeGrace: TimeInterval = 60
     static let typingExtensionDuration: TimeInterval = 30
@@ -11,7 +10,6 @@ struct SessionEngine: Sendable {
     var status: SessionStatus
     var completedBreaks = 0
     var completedBreaksDay: Date?
-    var consecutiveSkippedBreaks = 0
     var scheduledBreakCount = 0
     var ignoresProtectionForCycle = false
     var activeHoursCalendar: Calendar = .autoupdatingCurrent
@@ -53,7 +51,6 @@ struct SessionEngine: Sendable {
         activeConfiguration.microRemindersEnabled = configuration.microRemindersEnabled
         completedBreaks = restoredState.completedBreaks
         completedBreaksDay = restoredState.completedBreaksDay
-        consecutiveSkippedBreaks = restoredState.consecutiveSkippedBreaks
         scheduledBreakCount = restoredState.scheduledBreakCount
 
         var resolvedStatus = restoredState.status
@@ -108,7 +105,6 @@ struct SessionEngine: Sendable {
             activeConfiguration: activeConfiguration,
             completedBreaks: completedBreaks,
             completedBreaksDay: completedBreaksDay,
-            consecutiveSkippedBreaks: consecutiveSkippedBreaks,
             scheduledBreakCount: scheduledBreakCount
         )
     }
