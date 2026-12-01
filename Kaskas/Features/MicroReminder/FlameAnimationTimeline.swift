@@ -3,6 +3,7 @@ import Foundation
 struct FlameAnimationTimeline {
     static let entranceDuration = 0.5
     static let eyeDuration = 3.41
+    static let cursorCycleDuration: TimeInterval = 4.8
     static let exitDuration = 0.38
     static let totalDuration = entranceDuration + eyeDuration + exitDuration
 
@@ -44,11 +45,53 @@ struct FlameAnimationTimeline {
         )
     }
 
-    /// The cursor icon only blinks: its silhouette, size and opacity stay fixed.
-    static func cursorPose(at elapsed: TimeInterval, reduceMotion: Bool) -> Pose {
-        let eye = eyePose(at: max(0, elapsed).truncatingRemainder(dividingBy: eyeDuration))
-        return Pose(eyeOpenness: reduceMotion ? 1 : eye.openness, smileProgress: 0,
+    /// The cursor icon blinks then smiles: its silhouette, size and opacity stay fixed.
+    static func cursorPose(at elapsed: TimeInterval, reduceMotion: Bool, looping: Bool = true) -> Pose {
+        if reduceMotion {
+            return Pose(eyeOpenness: 1, smileProgress: 1,
+                        breathingScale: 1, appearanceScale: 1, opacity: 1, finished: false)
+        }
+        let time = max(0, elapsed)
+        let cycleTime = looping ? time.truncatingRemainder(dividingBy: cursorCycleDuration) : min(time, cursorCycleDuration)
+        let eye = cursorEyePose(at: cycleTime)
+        return Pose(eyeOpenness: eye.openness, smileProgress: eye.smile,
                     breathingScale: 1, appearanceScale: 1, opacity: 1, finished: false)
+    }
+
+    private static func cursorEyePose(at time: TimeInterval) -> (openness: Double, smile: Double) {
+        let blinkStarts: [TimeInterval] = [0.55, 1.65, 2.75]
+        let closeDuration: TimeInterval = 0.11
+        let holdDuration: TimeInterval = 0.04
+        let openDuration: TimeInterval = 0.13
+        let closedOpenness = 0.22
+
+        for start in blinkStarts {
+            let holdStart = start + closeDuration
+            let openStart = holdStart + holdDuration
+            let blinkEnd = openStart + openDuration
+
+            if time >= start && time < holdStart {
+                return (1 - (1 - closedOpenness) * ease(progress(time - start, over: closeDuration)), 0)
+            }
+            if time >= holdStart && time < openStart {
+                return (closedOpenness, 0)
+            }
+            if time >= openStart && time < blinkEnd {
+                return (closedOpenness + (1 - closedOpenness) * ease(progress(time - openStart, over: openDuration)), 0)
+            }
+        }
+
+        let smileInStart: TimeInterval = 3.60
+        let smileHoldStart: TimeInterval = 3.90
+
+        if time >= smileInStart && time < smileHoldStart {
+            return (1, ease(progress(time - smileInStart, over: smileHoldStart - smileInStart)))
+        }
+        if time >= smileHoldStart {
+            return (1, 1)
+        }
+
+        return (1, 0)
     }
 
     private static func eyePose(at time: TimeInterval) -> (openness: Double, smile: Double) {

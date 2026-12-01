@@ -40,7 +40,7 @@ struct FlameMascotView: View {
                     let activeElapsed = looping ? elapsed.truncatingRemainder(dividingBy: cycleDuration) : elapsed
 
                     let pose = blinkingOnly
-                        ? FlameAnimationTimeline.cursorPose(at: elapsed, reduceMotion: reduceMotion)
+                        ? FlameAnimationTimeline.cursorPose(at: elapsed, reduceMotion: reduceMotion, looping: looping)
                         : FlameAnimationTimeline.pose(at: activeElapsed, reduceMotion: reduceMotion)
 
                     artwork(pose: pose)
@@ -85,18 +85,23 @@ struct FlameMascotView: View {
     }
 
     private func artwork(pose: FlameAnimationTimeline.Pose) -> some View {
-        ZStack {
-            FlameSilhouette()
-                .stroke(color.glowColor.opacity(0.10), lineWidth: size * 0.045)
-                .scaleEffect(1.035)
+        let isOpticalSmall = size <= 40
 
-            FlameSilhouette()
-                .stroke(color.glowColor.opacity(0.18), lineWidth: size * 0.015)
-                .scaleEffect(1.015)
+        return ZStack {
+            if !isOpticalSmall {
+                FlameSilhouette()
+                    .stroke(color.glowColor.opacity(0.10), lineWidth: size * 0.045)
+                    .scaleEffect(1.035)
+
+                FlameSilhouette()
+                    .stroke(color.glowColor.opacity(0.18), lineWidth: size * 0.015)
+                    .scaleEffect(1.015)
+            }
 
             FlameCutOut(
                 eyeOpenness: CGFloat(pose.eyeOpenness),
-                smileProgress: CGFloat(pose.smileProgress)
+                smileProgress: CGFloat(pose.smileProgress),
+                opticalSmall: isOpticalSmall
             )
             .fill(
                 LinearGradient(
@@ -164,11 +169,12 @@ nonisolated private struct FlameSilhouette: Shape {
 nonisolated private struct FlameCutOut: Shape {
     let eyeOpenness: CGFloat
     let smileProgress: CGFloat
+    let opticalSmall: Bool
 
     func path(in rect: CGRect) -> Path {
         var path = FlameGeometry.body
-        path.addPath(FlameGeometry.eye(centerX: 41, openness: eyeOpenness, smile: smileProgress))
-        path.addPath(FlameGeometry.eye(centerX: 79, openness: eyeOpenness, smile: smileProgress))
+        path.addPath(FlameGeometry.eye(centerX: 41, openness: eyeOpenness, smile: smileProgress, opticalSmall: opticalSmall))
+        path.addPath(FlameGeometry.eye(centerX: 79, openness: eyeOpenness, smile: smileProgress, opticalSmall: opticalSmall))
         return path.applying(FlameGeometry.transform(for: rect))
     }
 }
@@ -198,7 +204,7 @@ private enum FlameGeometry {
         )
     }
 
-    nonisolated static func eye(centerX: CGFloat, openness: CGFloat, smile: CGFloat) -> Path {
+    nonisolated static func eye(centerX: CGFloat, openness: CGFloat, smile: CGFloat, opticalSmall: Bool = false) -> Path {
         let centerY: CGFloat = 79
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: centerX + x, y: centerY + (y - centerY) * openness)
@@ -210,11 +216,16 @@ private enum FlameGeometry {
             )
         }
 
+        let halfWidth: CGFloat = opticalSmall ? 6.2 : 4.5
+        let halfHeight: CGFloat = opticalSmall ? 7.5 : 6.0
+        let ctrlX = halfWidth * (2.5 / 4.5)
+        let ctrlY = halfHeight * 0.55
+
         let open = [
-            point(-4.5, 79), point(-4.5, 75.7), point(-2.5, 73), point(0, 73),
-            point(2.5, 73), point(4.5, 75.7), point(4.5, 79),
-            point(4.5, 82.3), point(2.5, 85), point(0, 85),
-            point(-2.5, 85), point(-4.5, 82.3)
+            point(-halfWidth, centerY), point(-halfWidth, centerY - ctrlY), point(-ctrlX, centerY - halfHeight), point(0, centerY - halfHeight),
+            point(ctrlX, centerY - halfHeight), point(halfWidth, centerY - ctrlY), point(halfWidth, centerY),
+            point(halfWidth, centerY + ctrlY), point(ctrlX, centerY + halfHeight), point(0, centerY + halfHeight),
+            point(-ctrlX, centerY + halfHeight), point(-halfWidth, centerY + ctrlY)
         ]
         let happy = [
             CGPoint(x: centerX - 8, y: 81), CGPoint(x: centerX - 7, y: 76.5),

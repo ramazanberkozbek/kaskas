@@ -45,17 +45,15 @@ struct FlameAnimationTimelineTests {
     }
 
     @Test
-    func cursorFlameOnlyBlinks() {
-        for time in [0.0, 0.425, 0.7, 1.3, 2.165, 3.3, 4.0, 5.0] {
-            let pose = FlameAnimationTimeline.cursorPose(at: time, reduceMotion: false)
-            #expect(pose.breathingScale == 1)
-            #expect(pose.appearanceScale == 1)
-            #expect(pose.opacity == 1)
-            #expect(pose.smileProgress == 0)
-            #expect(!pose.finished)
+    func cursorFlameBlinksThenSmiles() {
+        for blinkTime in [0.68, 1.78, 2.88] {
+            let pose = FlameAnimationTimeline.cursorPose(at: blinkTime, reduceMotion: false)
+            #expect(abs(pose.eyeOpenness - 0.22) < 0.001 && pose.smileProgress == 0)
         }
-        #expect(abs(FlameAnimationTimeline.cursorPose(at: 0.425, reduceMotion: false).eyeOpenness - 0.09) < 0.001)
-        #expect(FlameAnimationTimeline.cursorPose(at: 0.95, reduceMotion: false).eyeOpenness == 1)
-        #expect(FlameAnimationTimeline.cursorPose(at: 0.425, reduceMotion: true).eyeOpenness == 1)
+        let smile = FlameAnimationTimeline.cursorPose(at: 4.5, reduceMotion: false)
+        #expect(smile.eyeOpenness == 1 && smile.smileProgress == 1 && smile.breathingScale == 1 && smile.opacity == 1 && !smile.finished)
+
+        let reduced = FlameAnimationTimeline.cursorPose(at: 0.68, reduceMotion: true)
+        #expect(reduced.eyeOpenness == 1 && reduced.smileProgress == 1)
     }
 }
