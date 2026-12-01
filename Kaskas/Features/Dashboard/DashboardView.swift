@@ -175,7 +175,6 @@ struct DashboardView: View {
             .settingsPageContent()
         }
         .scrollIndicators(.hidden)
-        .background(Color(nsColor: .windowBackgroundColor))
         .sheet(item: $selectedSession) { selected in
             let item = sessions.first { $0.id == selected.id } ?? selected
             SessionDetailView(
@@ -462,12 +461,7 @@ private extension View {
         self
             .padding(SettingsPageLayout.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(StatisticsStyle.panelFill(for: scheme), in: RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(.primary.opacity(0.08))
-                    .allowsHitTesting(false)
-            }
+            .settingsCard(cornerRadius: 12)
     }
 }
 

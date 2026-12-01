@@ -9,9 +9,7 @@ enum StatisticsStyle {
     static let average = Color(red: 0.58, green: 0.51, blue: 0.94)
 
     static func panelFill(for scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.14, green: 0.14, blue: 0.16)
-            : Color(nsColor: .controlBackgroundColor)
+        Theme.Surface.card(for: scheme)
     }
 }
 
