@@ -93,7 +93,13 @@ public final class CategoryRegistry {
     }
 
     @discardableResult
-    public func addOrUpdateCategory(name: String, iconName: String, colorName: String, id: String? = nil) -> AppCategory {
+    public func addOrUpdateCategory(
+        name: String,
+        iconName: String,
+        colorName: String,
+        id: String? = nil,
+        isBuiltIn: Bool = false
+    ) -> AppCategory {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let categoryId = id ?? UUID().uuidString.lowercased()
 
@@ -102,7 +108,7 @@ public final class CategoryRegistry {
             name: cleanName.isEmpty ? String(localized: "categories.newCategoryFallback") : cleanName,
             iconName: iconName.isEmpty ? "folder.fill" : iconName,
             colorName: colorName.isEmpty ? "blue" : colorName,
-            isBuiltIn: false
+            isBuiltIn: isBuiltIn
         )
 
         if let existingIdx = customCategories.firstIndex(where: { $0.id == categoryId }) {

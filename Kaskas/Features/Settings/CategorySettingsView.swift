@@ -80,11 +80,14 @@ struct CategorySettingsView: View {
                             },
                             onDeleteCategory: { categoryToDelete = category },
                             onUpdateCategory: { newName, newIcon in
+                                let nameChanged = newName != category.localizedName(for: controller.locale)
+                                guard nameChanged || newIcon != category.iconName else { return }
                                 registry.addOrUpdateCategory(
-                                    name: newName == category.localizedName ? category.name : newName,
+                                    name: nameChanged ? newName : category.name,
                                     iconName: newIcon,
                                     colorName: category.colorName,
-                                    id: category.id
+                                    id: category.id,
+                                    isBuiltIn: category.isBuiltIn && !nameChanged
                                 )
                             },
                             onUpdateRuleCategory: { rule, newCatId in
